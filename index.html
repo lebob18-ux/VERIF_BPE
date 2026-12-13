@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Console mini – VZC 21417/o17535</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3864">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calcul caténaire">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14213d;--mut:#667085;--bd:#d5d9e0;--ac:#1f3864;--acx:#fff;--ok:#0b7a3b;--okbg:#e5f5ea;--ko:#b42318;--kobg:#fdeceb;--inp:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#1a2233;--tx:#e8ecf4;--mut:#9aa6bd;--bd:#2f3a52;--ac:#7fa6ff;--acx:#0f1420;--ok:#58d68d;--okbg:#14301f;--ko:#ff8a80;--kobg:#3a1a18;--inp:#111827}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#1a2233;--tx:#e8ecf4;--mut:#9aa6bd;--bd:#2f3a52;--ac:#7fa6ff;--acx:#0f1420;--ok:#58d68d;--okbg:#14301f;--ko:#ff8a80;--kobg:#3a1a18;--inp:#111827}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Arial,Helvetica,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input{width:100%;font:inherit;font-size:18px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--tx)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:30%;font:inherit;font-size:14px;padding:10px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--tx)}
+.seg button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:bold}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.big{font-size:30px;font-weight:bold;color:var(--ac)}
+.k{color:var(--mut);font-size:13px}
+.res{border-radius:10px;padding:10px;margin-top:8px;background:var(--okbg);border:1px solid var(--ok)}
+.res.alt{background:var(--card);border-color:var(--bd)}
+.res b{font-size:20px}
+.err{background:var(--kobg);border:1px solid var(--ko);color:var(--ko);border-radius:10px;padding:10px;font-weight:bold}
+.rep{font-size:22px;font-weight:bold;letter-spacing:.5px}
+small{color:var(--mut);display:block;margin-top:8px;font-size:12px}
+.fm{font-family:monospace;font-size:14px}
+.rt{font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:16px 2px 8px}
+.card.r{border-left:5px solid var(--ac)}.card.r:empty{display:none}
+.card.r::before{content:attr(data-t);display:block;font-size:12px;font-weight:bold;letter-spacing:.6px;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
+.dd{position:relative}.dd ul{position:absolute;left:0;right:0;top:100%;z-index:20;margin:2px 0 0;padding:0;list-style:none;max-height:220px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.dd li{padding:11px 10px;border-bottom:1px solid var(--bd);font-size:16px;background:var(--card);color:var(--tx)}.dd li:last-child{border:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculateur caténaire</h1>
+<p class="sub">Fouille, console / chaise et antibalançant · 1500 V</p>
+
+<div class="card">
+<div class="k"><b>① Fouille et implantation</b></div>
+<div class="row"><div><label for="i">Implantation i (m)</label><input id="i" type="number" inputmode="decimal" step="0.01" placeholder="ex. 2,80"></div><div><label for="f">Désaxement f (mm)</label><input id="f" type="number" inputmode="decimal" step="1" placeholder="ex. -200"></div></div>
+<div class="row"><div><label for="d">Dévers d (mm)</label><input id="d" type="number" inputmode="decimal" step="1" placeholder="ex. 100"></div><div><label for="H">Hauteur Hfc (m)</label><input id="H" type="number" inputmode="decimal" step="0.01" placeholder="ex. 5,08"></div><div id="curve"><label for="R">Rayon R (m)</label><input id="R" type="number" inputmode="decimal" step="1" placeholder="ex. 800"></div></div>
+<label for="ty">Type de fouille</label><div class="dd"><input id="ty" placeholder="ex. 0Pi" autocomplete="off"><ul id="tl" hidden></ul></div>
+<div class="row"><div><label for="fa">A (m)</label><input id="fa" type="number" inputmode="decimal" step="0.01" placeholder=""></div><div><label for="fb">B (m)</label><input id="fb" type="number" inputmode="decimal" step="0.01" placeholder=""></div><div><label for="fh">H (m)</label><input id="fh" type="number" inputmode="decimal" step="0.01" placeholder=""></div></div>
+<div class="row"><div><label for="ea">Échantillon (24 ou 240)</label><input id="ea" type="number" inputmode="decimal" step="1" placeholder="ex. 20"></div><div><label for="ar">Arasement (cm)</label><input id="ar" type="number" inputmode="decimal" step="1" placeholder="ex. 81"></div></div>
+<label><input id="tes" type="checkbox" checked style="width:auto"> TES.D</label>
+</div>
+<div class="card">
+<div class="k"><b>② Caténaire</b></div>
+<label>Montage</label>
+<div class="seg" id="mt"><button data-v="Compression" class="on">Compression</button><button data-v="Tension">Tension</button></div>
+<label>Cas</label>
+<div class="seg" id="cs"><button data-v="Alignement" class="on">Alignement</button><button data-v="Int">Intérieur courbe</button><button data-v="Ext">Extérieur courbe</button></div>
+<label>Conducteur</label><div class="seg" id="cd"><button data-v="CN" class="on">CN</button><button data-v="CNR">CNR</button><button data-v="CR">CR</button></div>
+<label>Environnement</label><div class="seg" id="zn"><button data-v="N" class="on">Normal</button><button data-v="M">Maritime / pollué</button></div>
+<label>Vent</label><div class="seg" id="vt"><button data-v="n" class="on">Non ventée</button><button data-v="v">Ventée</button></div>
+</div>
+<div class="rt">Résultats</div>
+<div class="card r" id="out3" data-t="Fouille · blindage · LTV"></div>
+<div class="card r" id="out" data-t="Console / chaise (VZC 21417)"></div>
+<div class="card r" id="out2" data-t="Antibalançant (IGTE 21414)"></div>
+<small>A = d × Hfc / 1,51 (d converti en m). i ≤ 3 m : console (feuille 2) ; i &gt; 3 m : chaise (feuille 3). Chaise en tension avec R &lt; 5000 m : L ≥ i + 3,07 (décalage mini 0,50 m). Toujours vérifier sur le plan.</small>
+</main>
+<script>
+var T=[
+[2,'Console','U de 80','VZC 21482/25150',3.2,'25201','25202'],[2,'Console','U de 80','VZC 21482/25150',3.5,'25241','25242'],
+[2,'Console','U de 80','VZC 21482/25150',3.7,'25211','25212'],[2,'Console','U de 80','VZC 21482/25150',4,'25221','25222'],
+[2,'Console','U de 80','VZC 21482/25150',4.5,'25231','25232'],
+[2,'Console','U de 100','VZC 21482/25250',4,'25291','25292'],[2,'Console','U de 100','VZC 21482/25250',4.5,'25301','25302'],
+[2,'Console','U de 100','VZC 21482/25250',5,'25311','25312'],[2,'Console','U de 100','VZC 21482/25250',5.3,'25321','25322'],
+[3,'Chaise','U de 100','VZC 21482/25250',3.7,'25281','25282'],[3,'Chaise','U de 100','VZC 21482/25250',4,'25291','25292'],
+[3,'Chaise','U de 100','VZC 21482/25250',4.5,'25301','25302'],[3,'Chaise','U de 100','VZC 21482/25250',5,'25311','25312'],
+[3,'Chaise','U de 100','VZC 21482/25250',5.3,'25321','25322'],[3,'Chaise','U de 100','VZC 21482/25250',6,'25331','25332'],
+[3,'Chaise','U de 120','VZC 21482/25699',6.8,'Rep.101',''],[3,'Chaise','U de 120','VZC 21482/25699',7.5,'Rep.102',''],
+[3,'Chaise','U de 120','VZC 21482/25699',8.2,'Rep.103',''],[3,'Chaise','U de 120','VZC 21482/25699',9.1,'Rep.104',''],
+[3,'Chaise','U de 120','VZC 21482/25699',9.7,'Rep.105','']];
+var st={mt:'Compression',cs:'Alignement',cd:'CN',zn:'N',vt:'n'};
+function $(id){return document.getElementById(id)}
+function num(id){var v=$(id).value.replace(',','.');return v===''?NaN:parseFloat(v)}
+function f2(x){return x.toFixed(2).replace('.',',')}
+function f3(x){return x.toFixed(3).replace('.',',')}
+function calc(){
+  var i=num('i'); if(isNaN(i))return{wait:'Saisis i pour commencer.'};
+  var comp=st.mt==='Compression', chaise=i>3, L,fm;
+  if(st.cs==='Alignement'){
+    var c=comp?1.60:0.82; L=i+c; fm='L ≥ i + '+f2(c);
+  } else {
+    var R=num('R'),dm=num('d'),H=num('H');
+    if(isNaN(R)||isNaN(dm)||isNaN(H))return{wait:'Saisis R, d et Hfc.'};
+    if(dm<0||dm>300)return{err:'d doit être en mm (0 à 300), par exemple 140 pour 140 mm.'};
+    if(H<3||H>10)return{err:'Hfc doit être en m (ex. 5,08).'};
+    var A=(dm/1000)*H/1.51, As=f3(A), int_=st.cs==='Int';
+    if(comp){
+      if(int_){ if(chaise&&R<5000)return{err:'Hors plan : chaise en compression, intérieur courbe, il faut R ≥ 5000 m.'}; L=i-A+1.57; fm='L ≥ i − A + 1,57'; }
+      else { if(R<(chaise?5000:2000))return{err:'Hors plan : extérieur courbe en compression, il faut R ≥ '+(chaise?5000:2000)+' m.'}; L=i+A+1.53; fm='L ≥ i + A + 1,53'; }
+    } else if(!int_){
+      if(chaise){
+        if(R>=5000){L=i+A+0.82;fm='L ≥ i + A + 0,82';}
+        else if(R>=2000){L=i+3.07;fm='L ≥ i + 3,07 (décalage mini 0,50 m)';}
+        else return{err:'Hors plan : chaise en tension, extérieur courbe, il faut R ≥ 2000 m.'};
+      } else {L=i+A+0.82;fm='L ≥ i + A + 0,82';}
+    } else {
+      if(chaise){
+        if(R<5000){L=i+3.07;fm='L ≥ i + 3,07 (décalage mini 0,50 m)';}
+        else{L=i-A+1.14;fm='L ≥ i − A + 1,14';}
+      } else {
+        if(R<2000)return{err:'Hors plan : console en tension, intérieur courbe, il faut R ≥ 2000 m.'};
+        L=i-A+1.14;fm='L ≥ i − A + 1,14';
+      }
+    }
+    fm+='  (A = '+As+')';
+  }
+  L=Math.round(L*1000)/1000;
+  return{L:L,fm:fm,chaise:chaise};
+}
+var CC=[0.6,0.85,1.3],CK=['27545','27555','27565'];
+function rg(a,b){var r=[];for(var k=a;k<=b;k++)r.push(k);return r}
+var m1=[[2.86,3.36],[3.11,3.61,4.01],[3.56,4.06,4.46]],m1M=[[3.05],[3.3,3.8],[3.75,4.25]],m2=[[3.16],[3.41,3.71,4.01],[3.86,4.16,4.46]],m2M=[[3.33],[3.58,3.88],[4.03,4.33]];
+var c3=[[2.05,2.35,2.65,2.95],[2.3,2.6,2.9,3.2,3.5],[null,3.05,3.35,3.65,3.95,4.25]],c3M=[[2.22,2.52,2.82],[2.47,2.77,3.07,3.37,3.67],[2.92,3.22,3.52,3.82,4.12]];
+var c4=[[2.15,2.45,2.75,3.05,3.35],[2.4,2.7,3,3.3,3.6,3.9,4.2],[2.85,3.15,3.45,3.75,4.05,4.35,4.65]],c4M=[[2.32,2.62,2.92,3.22],[2.57,2.87,3.17,3.47,3.67],[3.02,3.32,3.62,3.92,4.22]];
+var d7=[[2.04,2.34,2.64,2.94],[2.29,2.59,2.89,3.19,3.49],[2.74,3.04,3.34,3.64,3.94,4.24]],d7M=[[2.21,2.51,2.81],[2.46,2.76,3.06,3.36,3.66],[2.91,3.21,3.51,3.81,4.11]];
+var AT='204145 Rep. 204146',AC='204145 Rep. 204147';
+var FA={
+T104:{n:'Tension – antibalançant 38-4, bras 1,04 m',L:[1.5,2,2.4],a:AT,n_:{N:{t:'3720',cn:rg(3741,3743),cr:rg(3744,3746),m:m1},M:{t:'3255',cn:[3256,3257],cr:[201,202],m:m1M}},v:{N:{t:'3134',cn:rg(101,103),cr:rg(201,203),m:m1},M:{t:'3133',cn:[101,102],cr:[201,202],m:m1M}}},
+T113:{n:'Tension – antibalançant 49-4,5, bras 1,13 m',L:[2.45,2.75,3.05],a:AT,n_:{N:{t:'3083',cn:rg(201,203),cr:rg(211,213),m:m2},M:{t:'3083',cn:[261,262],cr:[266,267],m:m2M}},v:{N:{t:'3083',cn:rg(231,233),cr:rg(241,243),m:m2},M:{t:'3083',cn:[281,282],cr:[286,287],m:m2M}}},
+C104:{n:'Compression – antibalançant 49-4,5, bras 1,04 m',L:[2.45,2.75,3.05,3.35,3.65,3.95,4.25],a:AT,n_:{N:{t:'3720',cn:rg(3765,3769).concat([406,407]),cr:rg(3770,3774).concat([416,417]),m:[[2.17,2.47,2.77,3.07,3.37],[2.42,2.72,3.02,3.32,3.62,3.92,4.22],[2.87,3.17,3.47,3.77,4.07,4.37,4.67]]},M:{t:'3255',cn:rg(3263,3267),cr:rg(208,212),m:[[2.34,2.64,2.94,3.24],[2.59,2.89,3.19,3.49,3.79],[3.04,3.34,3.64,3.94,4.24]]}},v:{N:{t:'3134',cn:rg(108,114),cr:rg(208,214),m:c4},M:{t:'3133',cn:rg(108,112),cr:rg(208,212),m:c4M}}},
+C113:{n:'Compression – antibalançant 49-4,5, bras 1,13 m',L:[2.45,2.75,3.05,3.35,3.65,3.95],a:AT,n_:{N:{t:'3083',cn:rg(201,206),cr:rg(211,216),m:c3},M:{t:'3083',cn:rg(261,265),cr:rg(266,270),m:c3M}},v:{N:{t:'3083',cn:rg(231,236),cr:rg(241,246),m:c3},M:{t:'3083',cn:rg(281,285),cr:rg(286,290),m:c3M}}},
+CD:{n:'Compression – antibalançants dédoublés 49-4,5, bras 1,13 m',L:[2.45,2.75,3.05,3.35,3.65,3.95],a:'227570 Rep. 227571',n_:{N:{t:'3083',cn:rg(401,406),cr:rg(411,416),m:d7},M:{t:'3083',cn:rg(461,465),cr:rg(466,470),m:d7M}},v:{N:{t:'3083',cn:rg(431,436),cr:rg(441,446),m:d7},M:{t:'3083',cn:rg(481,485),cr:rg(486,490),m:d7M}}},
+T104c:{n:'Tension – antibalançant 38-4, bras 1,04 m (chaise)',L:[1.5],a:AC,n_:{N:{t:'3720',cn:[3741],cr:[3744],mx:[2.31]},M:{t:'3255',cn:[3256],cr:[201],mx:[2.5]}},v:{N:{t:'3134',cn:[101],cr:[201],mx:[2.31]},M:{t:'3133',cn:[101],cr:[201],mx:[2.5]}}},
+T113c:{n:'Tension – antibalançant 49-4,5, bras 1,13 m (chaise)',L:[2.45],a:AC,n_:{N:{t:'3083',cn:[201],cr:[211],mx:[2.61]},M:{t:'3083',cn:[261],cr:[266],mx:[2.78]}},v:{N:{t:'3083',cn:[231],cr:[241],mx:[2.61]},M:{t:'3083',cn:[281],cr:[286],mx:[2.78]}}},
+C104c:{n:'Compression – antibalançant 49-4,5, bras 1,04 m (chaise)',L:[2.45,2.75,3.05],a:AC,n_:{N:{t:'3720',cn:[3765,3766,3767],cr:[3770,3771,3772],mx:[1.62,1.92,2.22]},M:{t:'3255',cn:[3263,3264],cr:[208,209],mx:[1.79,2.09]}},v:{N:{t:'3134',cn:[108,109,110],cr:[208,209,210],mx:[1.6,1.9,2.2]},M:{t:'3133',cn:[108,109],cr:[208,209],mx:[1.77,2.07]}}}};
+function anti(){
+  var o=$('out2'),i=num('i'); if(isNaN(i)){o.innerHTML='';return}
+  var T=st.mt==='Tension',cs=st.cs,ch=i>3,R=num('R'),f=num('f')/1000,dm=num('d'),H=num('H'),A=0,e='',key,X,fm,ic=0;
+  if(isNaN(f))f=0; var b=(ch?1:i)+0.785,af=Math.abs(f);
+  if(cs!=='Alignement'){ if(isNaN(R)||isNaN(dm)||isNaN(H)){o.innerHTML='';return} A=dm/1000*H/1.51; }
+  if(cs==='Alignement'){key=T?'T104':'C104';X=T?b-af:b+af;fm=T?'i + 0,785 − |f|':'i + 0,785 + |f|';}
+  else if(T&&cs==='Ext'){key=R>1400?'T104':'T113';X=b+A-af;fm='i + 0,785 + dH/1,51 − |f|';}
+  else if(T){if(R<2000)e='Hors plan : tension, intérieur courbe, il faut R ≥ 2000 m.';key='T104';X=b-A-f;fm='i + 0,785 − dH/1,51 − f';}
+  else if(cs==='Int'){var lim=st.cd==='CN'?550:800;key=R>1400?'C104':R>lim?'C113':'CD';X=b-A+af;fm='i + 0,785 − dH/1,51 + |f|';}
+  else{if(R<2000)e='Hors plan : compression, extérieur courbe, il faut R ≥ 2000 m.';key='C104';X=b+A+f;fm='i + 0,785 + dH/1,51 + f';}
+  if(ch&&!T&&cs!=='Alignement'&&R<5000)e='Hors plan : chaise en compression, il faut R ≥ 5000 m.';
+  if(e){o.innerHTML='<div class="err">'+e+'</div>';return}
+  if(ch){key+='c';fm=fm.replace('i + ','1 + ');}
+  var F=FA[key],tb=F[st.vt==='n'?'n_':'v'][st.zn],row;
+  if(ch)row=tb.mx;else{ic=st.zn==='N'?(i<=1.7?0:i<=2.5?1:2):(i<=1.95?0:i<=2.5?1:2);row=tb.m[ic];}
+  var ks=[];F.L.forEach(function(l,k){if(row[k]!=null&&row[k]>=X-1e-9)ks.push(k)});
+  var h='<div class="k">Plan IGTE 21414/014257</div><b>'+F.n+'</b><div class="k fm">X = '+fm+' = '+f2(X)+' m</div>';
+  if(!ks.length){o.innerHTML=h+'<div class="err" style="margin-top:8px">Aucun antibalançant ne convient : X trop grand pour ce cas.</div>';return}
+  var rp=st.cd==='CR'?tb.cr:tb.cn,lb=F.n.indexOf('38-4')>=0?'L':'L1';
+  function ln(k,al,t){return '<div class="res'+(al?' alt':'')+'"><div class="k">'+t+'</div><b>'+lb+' = '+f2(F.L[k])+' m</b><div class="rep">IGTE 21465/'+tb.t+' Rep. '+rp[k]+'</div><div class="k">X maxi '+f2(row[k])+' m</div></div>'}
+  h+=ln(ks[0],0,'À prendre');
+  if(ks.length>1)h+=ln(ks[1],1,'Au-dessus (plus long)');
+  h+='<div class="k" style="margin-top:8px">'+(ch?'Chaise IGTE 21417/317147':'Console de '+f2(CC[ic])+' m (IGTE 21482/'+CK[ic]+')')+' · attache '+F.a+'</div>';
+  o.innerHTML=h;
+}
+var FT=[["0Pi",1.7,0.7,1.1],["0Pia",1.9,0.7,1.1],["0Pib",2.1,0.7,1.1],["0Pic",2.3,0.7,1.1],["0Pic",2.6,0.7,1.2],["0Pid",2.5,0.7,1.1],["0Pie",2.7,0.7,1.1],["0Pn",1.3,0.7,1.1],["0Pna",1.5,0.7,1.1],["0Pnb",1.7,0.7,1.1],["0Pnc",1.9,0.7,1.1],["0Pnd",2.1,0.7,1.1],["0Pne",2.3,0.7,1.1],["0Pnt",0.9,1.0,1.9],["10APi",1.8,1.6,2.7],["10APns",1.8,2.4,4.5],["10Ie",2.8,1.7,2.8],["10Ipe",2.0,2.6,2.1],["10Ipeq",2.2,2.6,2.1],["10Ipeqh",2.4,2.6,2.2],["10Npe",2.2,1.6,2.3],["10Npeq",2.4,1.6,2.3],["10Npeqh",2.6,1.6,2.5],["10Npt",2.0,2.4,3.4],["10Nt",1.8,1.6,3.2],["10Pn",2.2,1.6,2.3],["10Pna",2.4,1.6,2.3],["10Pnb",2.6,1.6,2.3],["10Pnc",2.8,1.6,2.3],["10Pnd",3.0,1.6,2.3],["10Pnp",2.2,2.6,1.8],["10Pnpa",2.4,2.6,1.8],["10Pnpb",2.6,2.6,1.8],["10Pnpm",2.2,1.6,2.3],["10Pnpma",2.4,1.6,2.3],["10Pnpmb",2.6,1.6,2.3],["10Pnpt",1.8,2.4,3.3],["10Pnpta",1.8,2.4,3.3],["10Pnptb",1.8,2.4,3.3],["10Pnt",1.8,1.6,3.3],["11APi",1.8,1.8,2.9],["11APns",1.8,2.7,4.8],["11Ie",3.0,1.7,3.1],["11Ipe",2.0,2.6,2.4],["11Ipeq",2.2,2.6,2.4],["11Ipeqh",2.4,2.6,2.5],["11Npe",2.2,1.8,2.3],["11Npeq",2.4,1.9,2.5],["11Npeqh",2.6,1.8,2.7],["11Npt",2.3,2.4,3.4],["11Nt",2.2,1.6,3.2],["11Pn",2.2,1.8,2.5],["11Pna",2.4,1.8,2.5],["11Pnb",2.6,1.8,2.5],["11Pnc",2.8,1.8,2.5],["11Pnd",3.0,1.8,2.5],["11Pnp",2.2,2.6,2.2],["11Pnpa",2.4,2.6,2.2],["11Pnpb",2.6,2.6,2.2],["11Pnpm",2.2,1.8,2.5],["11Pnpmb",2.6,1.8,2.5],["11Pnpt",2.1,2.4,3.4],["11Pnpta",2.1,2.4,3.4],["11Pnptb",2.1,2.4,3.4],["11Pnt",2.2,1.6,3.3],["12APi",2.0,2.0,3.1],["12APns",2.0,2.8,5.3],["12Ie",3.0,1.7,3.6],["12Ipe",2.2,2.6,2.6],["12Ipeq",2.4,2.6,2.6],["12Ipeqh",2.6,2.6,2.6],["12Npe",2.1,1.8,2.5],["12Npeq",2.4,2.3,2.5],["12Npeqh",2.6,2.1,2.7],["12Npt",2.6,2.4,3.4],["12Nt",2.6,1.6,3.2],["12Pn",2.4,1.8,2.5],["12Pna",2.6,1.8,2.5],["12Pnb",2.8,1.8,2.5],["12Pnc",3.0,1.8,2.5],["12Pnp",2.4,2.6,2.4],["12Pnpa",2.6,2.6,2.4],["12Pnpb",2.8,2.6,2.4],["12Pnpm",2.4,1.8,2.5],["12Pnpma",2.6,1.8,2.5],["12Pnpmb",2.8,1.8,2.5],["12Pnpt",2.1,2.5,3.5],["12Pnpta",2.1,2.5,3.5],["12Pnptb",2.1,2.5,3.5],["12Pnt",2.2,1.8,3.5],["13Ie",3.5,1.7,3.7],["13Ipe",2.2,2.6,3.1],["13Ipeq",2.4,2.6,3.1],["13Ipeqh",2.6,2.6,3.1],["13Npe",2.1,2.3,2.5],["13Npeq",2.4,2.6,2.5],["13Npeqh",2.6,2.5,2.9],["13Npt",3.1,2.4,3.4],["13Nt",3.1,1.6,3.2],["13Pn",2.4,2.3,2.5],["13Pna",2.6,2.3,2.5],["13Pnb",2.8,2.3,2.5],["13Pnc",3.0,2.3,2.5],["13Pnp",2.4,2.6,2.9],["13Pnpa",2.6,2.6,2.9],["13Pnpb",2.8,2.6,2.9],["13Pnpm",2.4,2.3,2.5],["13Pnpma",2.6,2.3,2.5],["13Pnpmb",2.8,2.3,2.5],["13Pnpt",2.6,2.5,3.5],["13Pnpta",2.6,2.5,3.5],["13Pnptb",2.6,2.5,3.5],["13Pnt",2.6,1.8,3.5],["14Ie",3.5,1.7,4.0],["14Ipe",2.3,2.6,3.4],["14Ipeq",2.5,2.6,3.4],["14Nt",3.5,1.6,3.2],["1APi",1.0,0.7,1.4],["1APns",1.4,1.1,2.2],["1Ie",1.7,0.7,1.2],["1Iea",1.9,0.7,1.2],["1Ieb",2.1,0.7,1.2],["1Ne",1.6,0.7,1.1],["1Nea",1.8,0.7,1.1],["1Neb",2.0,0.7,1.1],["1Nec",2.0,0.7,1.1],["1Nka",1.8,0.7,1.1],["1Nkb",2.0,0.7,1.1],["1Nkc",2.0,0.8,1.3],["1Nq",1.8,0.7,1.1],["1Nqh",1.9,0.7,1.2],["1Nt",0.8,1.0,2.0],["1Ntq",0.8,1.0,2.0],["1Pi",2.0,0.7,1.2],["1Pia",2.2,0.7,1.2],["1Pib",2.4,0.7,1.2],["1Pid",2.8,0.7,1.2],["1Pie",3.0,0.7,1.2],["1Pn",1.6,0.7,1.1],["1Pna",1.8,0.7,1.1],["1Pnb",2.0,0.7,1.1],["1Pnc",2.2,0.7,1.1],["1Pnd",2.4,0.7,1.1],["1Pne",2.6,0.7,1.1],["1Pnt",0.9,1.1,2.2],["2APi",1.1,0.8,1.5],["2APns",1.4,1.2,2.5],["2Ie",1.8,0.9,1.4],["2Iea",2.0,0.9,1.4],["2Ieb",2.2,0.9,1.4],["2Ne",1.7,0.7,1.2],["2Nea",1.9,0.7,1.2],["2Neb",2.1,0.7,1.2],["2Nec",2.3,0.7,1.2],["2Nka",1.9,0.7,1.2],["2Nkb",2.1,0.7,1.2],["2Nkc",2.1,0.8,1.4],["2Nq",1.9,0.7,1.2],["2Nqh",2.0,0.8,1.4],["2Nt",0.9,1.1,2.2],["2Ntq",0.9,1.1,2.2],["2Pi",2.1,0.8,1.3],["2Pia",2.3,0.8,1.3],["2Pib",2.5,0.8,1.3],["2Pic",2.7,0.8,1.3],["2Pid",2.9,0.8,1.3],["2Pn",1.7,0.7,1.2],["2Pna",1.9,0.7,1.2],["2Pnb",2.1,0.7,1.2],["2Pnc",2.3,0.7,1.2],["2Pnd",2.5,0.7,1.2],["2Pne",2.7,0.7,1.2],["2Pnt",1.0,1.1,2.3],["3APi",1.1,0.9,1.7],["3APns",1.4,1.3,2.9],["3Ie",2.0,0.9,1.5],["3Iea",2.2,0.9,1.5],["3Ieb",2.4,0.9,1.5],["3Ipe",1.8,1.5,1.2],["3Ipeq",2.0,1.5,1.2],["3Ipeqh",2.2,1.5,1.2],["3Ne",1.8,0.8,1.3],["3Nea",2.0,0.8,1.3],["3Neb",2.2,0.8,1.3],["3Nec",2.3,0.8,1.3],["3Nka",2.0,0.8,1.3],["3Nkb",2.2,0.8,1.3],["3Nkc",2.1,0.9,1.5],["3Npe",1.8,1.0,1.5],["3Npt",1.2,1.6,2.4],["3Nq",2.0,0.8,1.4],["3Nqh",2.0,0.8,1.5],["3Nt",1.0,1.2,2.4],["3Ntq",1.0,1.2,2.4],["3Pi",2.2,0.9,1.5],["3Pia",2.4,0.9,1.5],["3Pib",2.6,0.9,1.5],["3Pic",2.8,0.9,1.5],["3Pid",3.0,0.9,1.5],["3Pn",1.8,0.8,1.3],["3Pna",2.0,0.8,1.3],["3Pnb",2.2,0.8,1.3],["3Pnc",2.4,0.8,1.3],["3Pnd",2.6,0.8,1.3],["3Pne",2.8,0.8,1.3],["3Pnp",1.8,1.6,1.3],["3Pnpa",2.0,1.6,1.3],["3Pnpb",2.2,1.6,1.3],["3Pnpm",1.8,0.8,1.3],["3Pnpma",2.0,0.8,1.3],["3Pnpmb",2.2,0.8,1.3],["3Pnpt",1.2,1.6,2.4],["3Pnpta",1.2,1.6,2.4],["3Pnptb",1.2,1.6,2.4],["3Pnt",1.0,1.2,2.5],["4APi",1.4,1.0,1.8],["4APns",1.4,1.5,2.9],["4Ie",2.0,1.1,1.8],["4Iea",2.2,1.1,1.8],["4Ieb",2.4,1.1,1.8],["4Ipe",1.8,1.8,1.3],["4Ipeq",2.0,1.8,1.3],["4Ipeqh",2.2,1.8,1.3],["4Ne",1.8,0.9,1.5],["4Nea",2.0,0.9,1.5],["4Neb",2.2,0.9,1.5],["4Nec",2.3,0.9,1.5],["4Nka",2.0,0.9,1.5],["4Nkb",2.2,0.9,1.5],["4Nkc",2.1,0.9,1.7],["4Npe",1.8,1.0,1.5],["4Npeq",2.0,1.0,1.5],["4Npeqh",2.3,1.1,1.5],["4Npt",1.4,1.7,2.5],["4Nq",2.0,0.9,1.5],["4Nqh",2.1,1.0,1.5],["4Nt",1.0,1.2,2.7],["4Ntq",1.0,1.2,2.7],["4Pi",2.2,1.0,1.9],["4Pia",2.4,1.0,1.9],["4Pib",2.6,1.0,1.9],["4Pic",2.8,1.0,1.9],["4Pid",3.0,1.0,1.9],["4Pn",1.8,0.9,1.5],["4Pna",2.0,0.9,1.5],["4Pnb",2.2,0.9,1.5],["4Pnc",2.4,0.9,1.5],["4Pnd",2.6,0.9,1.5],["4Pne",2.8,0.9,1.5],["4Pnp",1.8,1.8,1.3],["4Pnpa",2.0,1.8,1.3],["4Pnpb",2.2,1.8,1.3],["4Pnpm",1.8,0.9,1.5],["4Pnpma",2.0,0.9,1.5],["4Pnpmb",2.2,0.9,1.5],["4Pnpt",1.4,1.7,2.5],["4Pnpta",1.4,1.7,2.5],["4Pnptb",1.4,1.7,2.5],["4Pnt",1.8,1.4,1.0],["5APi",1.4,1.0,1.9],["5APns",1.4,1.6,3.1],["5Ie",2.0,1.2,2.0],["5Iea",2.2,1.2,2.0],["5Ieb",2.4,1.2,2.0],["5Ipe",1.8,2.1,1.5],["5Ipeq",2.0,2.1,1.5],["5Ipeqh",2.2,2.1,1.5],["5Ne",2.0,1.0,1.5],["5Nea",2.2,1.0,1.5],["5Neb",2.4,1.0,1.5],["5Nec",2.6,1.0,1.5],["5Nka",2.2,1.0,1.5],["5Nkb",2.4,1.0,1.5],["5Nkc",2.4,1.0,1.7],["5Npe",2.0,1.0,1.5],["5Npeq",2.2,1.0,1.5],["5Npeqh",2.4,1.1,1.7],["5Npt",1.5,1.8,2.6],["5Nq",2.1,1.0,1.5],["5Nqh",2.2,1.1,1.7],["5Nt",1.2,1.6,2.7],["5Ntq",1.2,1.6,2.7],["5Pi",2.4,1.0,1.9],["5Pia",2.6,1.0,1.9],["5Pib",2.8,1.0,1.9],["5Pic",3.0,1.0,1.9],["5Pn",2.0,1.0,1.5],["5Pna",2.2,1.0,1.5],["5Pnb",2.4,1.0,1.5],["5Pnc",2.6,1.0,1.5],["5Pnd",2.8,1.0,1.5],["5Pne",3.0,1.0,1.5],["5Pnp",2.0,2.1,1.3],["5Pnpa",2.2,2.1,1.3],["5Pnpb",2.4,2.1,1.3],["5Pnpm",2.0,1.0,1.5],["5Pnpma",2.2,1.0,1.5],["5Pnpmb",2.4,1.0,1.5],["5Pnpt",1.4,1.8,2.6],["5Pnpta",1.4,1.8,2.6],["5Pnptb",1.4,1.8,2.6],["5Pnt",1.1,1.6,2.8],["6APi",1.4,1.2,2.1],["6APns",1.4,1.8,3.5],["6Ie",2.0,1.5,2.3],["6Iea",2.2,1.5,2.3],["6Ieb",2.4,1.5,2.3],["6Ipe",1.8,2.2,1.6],["6Ipeq",2.0,2.2,1.6],["6Ipeqh",2.2,2.2,1.7],["6Ne",2.0,1.1,1.7],["6Nea",2.2,1.1,1.7],["6Neb",2.4,1.1,1.7],["6Nec",2.6,1.1,1.7],["6Nka",2.2,1.1,1.7],["6Nkb",2.4,1.1,1.7],["6Nkc",2.4,1.1,1.9],["6Npe",2.0,1.1,1.7],["6Npeq",2.2,1.1,1.7],["6Npeqh",2.5,1.1,1.8],["6Npt",1.5,2.0,2.8],["6Nq",2.2,1.1,1.7],["6Nqh",2.3,1.1,1.8],["6Nt",1.2,1.6,2.8],["6Ntq",1.2,1.6,2.8],["6Pi",2.8,1.1,1.8],["6Pia",3.0,1.1,1.8],["6Pn",2.0,1.1,1.7],["6Pna",2.2,1.1,1.7],["6Pnb",2.4,1.1,1.7],["6Pnc",2.6,1.1,1.7],["6Pnd",2.8,1.1,1.7],["6Pne",3.0,1.1,1.7],["6Pnp",2.0,2.2,1.4],["6Pnpa",2.2,2.2,1.4],["6Pnpb",2.4,2.2,1.4],["6Pnpm",2.0,1.1,1.7],["6Pnpma",2.2,1.1,1.7],["6Pnpmb",2.4,1.1,1.7],["6Pnpt",1.4,1.9,2.8],["6Pnpta",1.4,1.9,2.8],["6Pnptb",1.4,1.9,2.8],["6Pnt",1.1,1.6,3.1],["7APi",1.4,1.3,2.2],["7APns",1.4,2.0,3.7],["7Ie",2.2,1.5,2.4],["7Ipe",1.8,2.3,1.8],["7Ipeq",2.0,2.3,1.8],["7Ipeqh",2.2,2.3,1.9],["7Ne",2.2,1.2,1.8],["7Nea",2.4,1.2,1.8],["7Neb",2.6,1.2,1.8],["7Npe",2.2,1.2,1.8],["7Npeq",2.4,1.2,1.8],["7Npeqh",2.5,1.2,2.1],["7Npt",1.6,2.2,3.0],["7Nq",2.3,1.1,1.8],["7Nqh",2.4,1.3,1.9],["7Nt",1.4,1.6,3.0],["7Ntq",1.4,1.6,3.0],["7Pi",3.0,1.2,2.1],["7Pn",2.2,1.2,1.8],["7Pna",2.4,1.2,1.8],["7Pnb",2.6,1.2,1.8],["7Pnc",2.8,1.2,1.8],["7Pnd",3.0,1.2,1.8],["7Pnp",2.2,2.3,1.4],["7Pnpa",2.4,2.3,1.4],["7Pnpb",2.6,2.3,1.4],["7Pnpm",2.2,1.2,1.8],["7Pnpma",2.4,1.2,1.8],["7Pnpmb",2.6,1.2,1.8],["7Pnpt",1.5,2.0,2.9],["7Pnpta",1.5,2.0,2.9],["7Pnptb",1.5,2.0,2.9],["7Pnt",1.2,1.6,3.2],["8APi",1.8,1.4,2.4],["8APns",1.8,2.1,3.9],["8Ie",2.2,1.7,2.6],["8Ipe",1.8,2.4,1.9],["8Ipeq",2.0,2.4,1.9],["8Ipeqh",2.2,2.4,2.0],["8Ne",2.2,1.3,1.9],["8Ne",2.4,1.3,1.9],["8Npe",2.2,1.3,1.9],["8Npeq",2.4,1.3,1.9],["8Npeqh",2.5,1.4,2.2],["8Npt",1.8,2.2,3.0],["8Nq",2.3,1.2,1.9],["8Nqh",2.4,1.4,2.0],["8Nt",1.4,1.6,3.2],["8Ntq",1.4,1.6,3.2],["8Pi",3.0,1.3,2.5],["8Pn",2.2,1.3,1.9],["8Pna",2.4,1.3,1.9],["8Pnb",2.6,1.3,1.9],["8Pnc",2.8,1.3,1.9],["8Pnd",3.0,1.3,1.9],["8Pnp",2.2,2.5,1.4],["8Pnpa",2.4,2.5,1.4],["8Pnpb",2.6,2.5,1.4],["8Pnpm",2.2,1.3,1.9],["8Pnpma",2.4,1.3,1.9],["8Pnpmb",2.6,1.3,1.9],["8Pnpt",1.5,2.3,3.0],["8Pnpta",1.5,2.3,3.0],["8Pnptb",1.5,2.3,3.0],["8Pnt",1.4,1.6,3.2],["9APi",1.8,1.6,2.5],["9APns",1.8,2.2,4.3],["9Ie",2.5,1.7,2.8],["9Ipe",2.0,2.5,1.9],["9Ipeq",2.2,2.5,1.9],["9Ipeqh",2.4,2.5,2.0],["9Ne",2.2,1.4,2.1],["9Npe",2.2,1.4,2.1],["9Npeq",2.4,1.4,2.1],["9Npeqh",2.6,1.5,2.3],["9Npt",1.8,2.4,3.2],["9Nt",1.5,1.6,3.2],["9Pn",2.2,1.4,2.1],["9Pna",2.4,1.4,2.1],["9Pnb",2.6,1.4,2.1],["9Pnc",2.8,1.4,2.1],["9Pnd",3.0,1.4,2.1],["9Pnp",2.2,2.6,1.6],["9Pnpa",2.4,2.6,1.6],["9Pnpb",2.6,2.6,1.6],["9Pnpm",2.2,1.4,2.1],["9Pnpma",2.4,1.4,2.1],["9Pnpmb",2.6,1.4,2.1],["9Pnpt",1.6,2.4,3.2],["9Pnpta",1.6,2.4,3.2],["9Pnptb",1.6,2.4,3.2],["9Pnt",1.5,1.6,3.3]];
+function ftSet(){var u=$('tl'),inp=$('ty');
+ function show(){var v=inp.value.trim().toUpperCase(),r=FT.filter(function(e){return !v||e[0].toUpperCase().indexOf(v)>=0}).slice(0,60);u.innerHTML=r.map(function(e){return '<li>'+e[0]+'</li>'}).join('');u.hidden=!r.length}
+ inp.addEventListener('input',show);inp.addEventListener('focus',show);
+ u.addEventListener('mousedown',function(e){e.preventDefault()});
+ u.addEventListener('click',function(e){var li=e.target.closest('li');if(!li)return;inp.value=li.textContent;u.hidden=true;ft()});
+ document.addEventListener('click',function(e){if(!e.target.closest('.dd'))u.hidden=true});}
+function ft(){var v=$('ty').value.trim().toUpperCase(),x=null,k;
+ for(k=0;k<FT.length;k++)if(FT[k][0].toUpperCase()===v){x=FT[k];break}
+ if(!x&&v)for(k=0;k<FT.length;k++)if(FT[k][0].toUpperCase().indexOf(v)===0){x=FT[k];break}
+ if(x){$('fa').value=x[2];$('fb').value=x[3];$('fh').value=x[1]}
+ blind()}
+function blind(){
+ var o=$('out3'),I=num('i'),E=num('ea'),AR=num('ar'),A=num('fa'),B=num('fb'),HF=num('fh');
+ if([I,E,AR,A,B,HF].some(isNaN)||I<=0||A<=0||HF<=0){o.innerHTML='<span class="k">Blindage / LTV : saisis i, le type de fouille, l’échantillon et l’arasement.</span>';return}
+ var vf=$('tes').checked; if(E>=100)E=E/10;
+ var D=(I*100+E/2-A*50+79)/100,TBF=D-1.19,deg=D-0.79;
+ function bm(d){var b=d<=2.8?d-0.8:d<=3.7?2:d<=4.7?d-1.7:3;return vf?b+0.2:b}
+ var BMax=bm(D),DMin=2.4,HFs=vf?2.4:2.2,NIT=(AR-31)/100+HF,al=[];
+ if(deg<1.5&&AR<81)al.push('GABARIT dégarnisseuse – I mini = '+f2(I+1.5-deg)+' m');
+ if(D<DMin)al.push('3a – D &lt; DMin – I mini = '+f2(I+DMin-D)+' m');
+ if(B>BMax){var Ds=D,k=0;while(bm(Ds)<B&&k<10000){Ds+=0.01;k++}al.push('3b – B &gt; BMax – I mini = '+(k>=10000?'impossible':f2(I+Ds-D)+' m'))}
+ if(HF>HFs)al.push('4 – fond de fouille H &gt; '+f2(HFs)+' m');
+ var h='<div class="k">Valeurs théoriques</div>'
+  +'<div><b>D = '+f2(D)+' m</b> · BMax = '+f2(BMax)+' · DMin = '+f2(DMin)+'</div><div class="k">TBF = '+f2(TBF)+' m · NIT = '+f2(NIT)+' m</div>';
+ if(!al.length){h+='<div class="res"><b>✅ Pas de blindage</b><div class="k">I mini avant blindage = '+f2(Math.max(I+DMin-D,I+B-BMax))+' m</div></div>'}
+ else al.forEach(function(t){h+='<div class="err" style="margin-top:6px">🚨 '+t+'</div>'});
+ h+='<div class="k" style="margin-top:6px">P2 (sol) = '+f2(TBF-(AR-31)/100)+' m · P1 = '+f2(2/3*(D-2.5)-(AR-31)/100)+' m</div>';
+ if(al.length&&NIT>TBF)h+='<div class="err" style="margin-top:6px">🚨 LTV 72H '+(D>3?'après fouille':'après comblement béton')+'<br>I mini pour éviter LTV = '+f2(I+(NIT-TBF)+0.01)+' m</div>';
+ o.innerHTML=h}
+function render(){
+  $('curve').style.display='block';
+  anti();blind();
+  var r=calc(), o=$('out');
+  if(r.wait){o.innerHTML='<span class="k">'+r.wait+'</span>';return}
+  if(r.err){o.innerHTML='<div class="err">'+r.err+'</div>';return}
+  var f=r.chaise?3:2;
+  var el=T.filter(function(t){return t[0]===f&&t[4]>=r.L-1e-9});
+  var h='<div class="k">'+(r.chaise?'Chaise d’antibalancant (feuille 3/3)':'Console d’antibalancant (feuille 2/3)')+'</div>'
+   +'<div class="k">L minimum requis</div><div class="big">'+f2(r.L)+' m</div><div class="k fm">'+r.fm+'</div>';
+  if(!el.length){h+='<div class="err" style="margin-top:10px">Aucune console assez longue (maxi '+f2(Math.max.apply(null,T.filter(function(t){return t[0]===f}).map(function(t){return t[4]})))+' m).</div>';}
+  else{
+    var L0=el.reduce(function(m,t){return Math.min(m,t[4])},99);
+    var best=el.filter(function(t){return t[4]===L0});
+    best.forEach(function(t,k){
+      h+='<div class="res'+(k?' alt':'')+'"><div class="k">'+(k?'Alternative (même L)':'À prendre')+'</div><b>L = '+f2(t[4])+' m · '+t[2]+'</b>'
+       +'<div class="rep">'+t[5]+(t[6]?' ou '+t[6]:'')+'</div><div class="k">'+t[3]+'</div></div>';
+    });
+    var nx=el.filter(function(t){return t[4]>L0}).sort(function(a,b){return a[4]-b[4]})[0];
+    if(nx)h+='<div class="k" style="margin-top:8px">Au-dessus : L = '+f2(nx[4])+' m ('+nx[2]+') – '+nx[5]+(nx[6]?' ou '+nx[6]:'')+'</div>';
+  }
+  o.innerHTML=h;
+}
+['mt','cs','cd','zn','vt'].forEach(function(id){
+  $(id).addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    st[id]=b.getAttribute('data-v');
+    Array.prototype.forEach.call($(id).children,function(x){x.classList.toggle('on',x===b)});
+    render();
+  });
+});
+['i','R','d','H','f'].forEach(function(id){$(id).addEventListener('input',render)});
+ftSet();$('ty').addEventListener('input',ft);['fa','fb','fh','ea','ar'].forEach(function(id){$(id).addEventListener('input',blind)});$('tes').addEventListener('change',blind);
+render();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
