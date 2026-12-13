@@ -43,8 +43,48 @@ small{color:var(--mut);display:block;margin-top:8px;font-size:12px}
 .card.r::before{content:attr(data-t);display:block;font-size:12px;font-weight:bold;letter-spacing:.6px;text-transform:uppercase;color:var(--ac);margin-bottom:8px}
 .dd{position:relative}.dd ul{position:absolute;left:0;right:0;top:100%;z-index:20;margin:2px 0 0;padding:0;list-style:none;max-height:220px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.dd li{padding:11px 10px;border-bottom:1px solid var(--bd);font-size:16px;background:var(--card);color:var(--tx)}.dd li:last-child{border:0}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin-auth.js"></script>
 </head>
 <body>
+
+<div id="auth-overlay" style="display:flex;position:fixed;inset:0;background:#18131dcc;z-index:10000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:white;border-radius:18px;padding:24px;width:100%;max-width:380px;color:#222;">
+    <h2 style="margin-top:0;text-align:center;">VERIF BPE</h2>
+    <p id="auth-subtitle" style="text-align:center;">Connexion à votre compte</p>
+
+    <div id="auth-error" style="color:#c00;margin-bottom:12px;"></div>
+
+    <form id="form-login">
+      <input id="login-email" type="email" placeholder="Adresse e-mail" required style="width:100%;padding:12px;margin:6px 0;">
+      <input id="login-password" type="password" placeholder="Mot de passe" required style="width:100%;padding:12px;margin:6px 0;">
+      <label style="display:block;margin:12px 0;">
+        <input id="login-rester-connecte" type="checkbox" checked>
+        Rester connecté sur cet appareil
+      </label>
+      <button id="btn-login" type="submit" style="width:100%;padding:12px;">Se connecter</button>
+      <p style="text-align:center;">Pas encore de compte ? <a href="#" id="go-signup">Créer un compte</a></p>
+    </form>
+
+    <form id="form-signup" style="display:none;">
+      <input id="signup-nom" type="text" placeholder="Nom" required style="width:100%;padding:12px;margin:6px 0;">
+      <input id="signup-prenom" type="text" placeholder="Prénom" required style="width:100%;padding:12px;margin:6px 0;">
+      <input id="signup-email" type="email" placeholder="Adresse e-mail" required style="width:100%;padding:12px;margin:6px 0;">
+      <input id="signup-password" type="password" placeholder="Mot de passe" required style="width:100%;padding:12px;margin:6px 0;">
+      <input id="signup-password-confirm" type="password" placeholder="Confirmer le mot de passe" required style="width:100%;padding:12px;margin:6px 0;">
+      <button id="btn-signup" type="submit" style="width:100%;padding:12px;">Créer mon compte</button>
+      <p style="text-align:center;"><a href="#" id="go-login">Retour à la connexion</a></p>
+    </form>
+
+    <div id="attente-validation" style="display:none;text-align:center;">
+      <p id="auth-message">Compte en attente de validation.</p>
+	  <button id="btn-demande-acces" type="button">Demander un accès à VERIF BPE</button>
+      <button id="btn-recheck" type="button">Vérifier mon accès</button>
+      <button id="btn-logout-attente" type="button">Déconnexion</button>
+    </div>
+  </div>
+</div>
+
 <main>
 <h1>Calculateur caténaire</h1>
 <p class="sub">Fouille, console / chaise et antibalançant · 1500 V</p>
@@ -169,7 +209,7 @@ function anti(){
 }
 var FT=[["0Pi",1.7,0.7,1.1],["0Pia",1.9,0.7,1.1],["0Pib",2.1,0.7,1.1],["0Pic",2.3,0.7,1.1],["0Pic",2.6,0.7,1.2],["0Pid",2.5,0.7,1.1],["0Pie",2.7,0.7,1.1],["0Pn",1.3,0.7,1.1],["0Pna",1.5,0.7,1.1],["0Pnb",1.7,0.7,1.1],["0Pnc",1.9,0.7,1.1],["0Pnd",2.1,0.7,1.1],["0Pne",2.3,0.7,1.1],["0Pnt",0.9,1.0,1.9],["10APi",1.8,1.6,2.7],["10APns",1.8,2.4,4.5],["10Ie",2.8,1.7,2.8],["10Ipe",2.0,2.6,2.1],["10Ipeq",2.2,2.6,2.1],["10Ipeqh",2.4,2.6,2.2],["10Npe",2.2,1.6,2.3],["10Npeq",2.4,1.6,2.3],["10Npeqh",2.6,1.6,2.5],["10Npt",2.0,2.4,3.4],["10Nt",1.8,1.6,3.2],["10Pn",2.2,1.6,2.3],["10Pna",2.4,1.6,2.3],["10Pnb",2.6,1.6,2.3],["10Pnc",2.8,1.6,2.3],["10Pnd",3.0,1.6,2.3],["10Pnp",2.2,2.6,1.8],["10Pnpa",2.4,2.6,1.8],["10Pnpb",2.6,2.6,1.8],["10Pnpm",2.2,1.6,2.3],["10Pnpma",2.4,1.6,2.3],["10Pnpmb",2.6,1.6,2.3],["10Pnpt",1.8,2.4,3.3],["10Pnpta",1.8,2.4,3.3],["10Pnptb",1.8,2.4,3.3],["10Pnt",1.8,1.6,3.3],["11APi",1.8,1.8,2.9],["11APns",1.8,2.7,4.8],["11Ie",3.0,1.7,3.1],["11Ipe",2.0,2.6,2.4],["11Ipeq",2.2,2.6,2.4],["11Ipeqh",2.4,2.6,2.5],["11Npe",2.2,1.8,2.3],["11Npeq",2.4,1.9,2.5],["11Npeqh",2.6,1.8,2.7],["11Npt",2.3,2.4,3.4],["11Nt",2.2,1.6,3.2],["11Pn",2.2,1.8,2.5],["11Pna",2.4,1.8,2.5],["11Pnb",2.6,1.8,2.5],["11Pnc",2.8,1.8,2.5],["11Pnd",3.0,1.8,2.5],["11Pnp",2.2,2.6,2.2],["11Pnpa",2.4,2.6,2.2],["11Pnpb",2.6,2.6,2.2],["11Pnpm",2.2,1.8,2.5],["11Pnpmb",2.6,1.8,2.5],["11Pnpt",2.1,2.4,3.4],["11Pnpta",2.1,2.4,3.4],["11Pnptb",2.1,2.4,3.4],["11Pnt",2.2,1.6,3.3],["12APi",2.0,2.0,3.1],["12APns",2.0,2.8,5.3],["12Ie",3.0,1.7,3.6],["12Ipe",2.2,2.6,2.6],["12Ipeq",2.4,2.6,2.6],["12Ipeqh",2.6,2.6,2.6],["12Npe",2.1,1.8,2.5],["12Npeq",2.4,2.3,2.5],["12Npeqh",2.6,2.1,2.7],["12Npt",2.6,2.4,3.4],["12Nt",2.6,1.6,3.2],["12Pn",2.4,1.8,2.5],["12Pna",2.6,1.8,2.5],["12Pnb",2.8,1.8,2.5],["12Pnc",3.0,1.8,2.5],["12Pnp",2.4,2.6,2.4],["12Pnpa",2.6,2.6,2.4],["12Pnpb",2.8,2.6,2.4],["12Pnpm",2.4,1.8,2.5],["12Pnpma",2.6,1.8,2.5],["12Pnpmb",2.8,1.8,2.5],["12Pnpt",2.1,2.5,3.5],["12Pnpta",2.1,2.5,3.5],["12Pnptb",2.1,2.5,3.5],["12Pnt",2.2,1.8,3.5],["13Ie",3.5,1.7,3.7],["13Ipe",2.2,2.6,3.1],["13Ipeq",2.4,2.6,3.1],["13Ipeqh",2.6,2.6,3.1],["13Npe",2.1,2.3,2.5],["13Npeq",2.4,2.6,2.5],["13Npeqh",2.6,2.5,2.9],["13Npt",3.1,2.4,3.4],["13Nt",3.1,1.6,3.2],["13Pn",2.4,2.3,2.5],["13Pna",2.6,2.3,2.5],["13Pnb",2.8,2.3,2.5],["13Pnc",3.0,2.3,2.5],["13Pnp",2.4,2.6,2.9],["13Pnpa",2.6,2.6,2.9],["13Pnpb",2.8,2.6,2.9],["13Pnpm",2.4,2.3,2.5],["13Pnpma",2.6,2.3,2.5],["13Pnpmb",2.8,2.3,2.5],["13Pnpt",2.6,2.5,3.5],["13Pnpta",2.6,2.5,3.5],["13Pnptb",2.6,2.5,3.5],["13Pnt",2.6,1.8,3.5],["14Ie",3.5,1.7,4.0],["14Ipe",2.3,2.6,3.4],["14Ipeq",2.5,2.6,3.4],["14Nt",3.5,1.6,3.2],["1APi",1.0,0.7,1.4],["1APns",1.4,1.1,2.2],["1Ie",1.7,0.7,1.2],["1Iea",1.9,0.7,1.2],["1Ieb",2.1,0.7,1.2],["1Ne",1.6,0.7,1.1],["1Nea",1.8,0.7,1.1],["1Neb",2.0,0.7,1.1],["1Nec",2.0,0.7,1.1],["1Nka",1.8,0.7,1.1],["1Nkb",2.0,0.7,1.1],["1Nkc",2.0,0.8,1.3],["1Nq",1.8,0.7,1.1],["1Nqh",1.9,0.7,1.2],["1Nt",0.8,1.0,2.0],["1Ntq",0.8,1.0,2.0],["1Pi",2.0,0.7,1.2],["1Pia",2.2,0.7,1.2],["1Pib",2.4,0.7,1.2],["1Pid",2.8,0.7,1.2],["1Pie",3.0,0.7,1.2],["1Pn",1.6,0.7,1.1],["1Pna",1.8,0.7,1.1],["1Pnb",2.0,0.7,1.1],["1Pnc",2.2,0.7,1.1],["1Pnd",2.4,0.7,1.1],["1Pne",2.6,0.7,1.1],["1Pnt",0.9,1.1,2.2],["2APi",1.1,0.8,1.5],["2APns",1.4,1.2,2.5],["2Ie",1.8,0.9,1.4],["2Iea",2.0,0.9,1.4],["2Ieb",2.2,0.9,1.4],["2Ne",1.7,0.7,1.2],["2Nea",1.9,0.7,1.2],["2Neb",2.1,0.7,1.2],["2Nec",2.3,0.7,1.2],["2Nka",1.9,0.7,1.2],["2Nkb",2.1,0.7,1.2],["2Nkc",2.1,0.8,1.4],["2Nq",1.9,0.7,1.2],["2Nqh",2.0,0.8,1.4],["2Nt",0.9,1.1,2.2],["2Ntq",0.9,1.1,2.2],["2Pi",2.1,0.8,1.3],["2Pia",2.3,0.8,1.3],["2Pib",2.5,0.8,1.3],["2Pic",2.7,0.8,1.3],["2Pid",2.9,0.8,1.3],["2Pn",1.7,0.7,1.2],["2Pna",1.9,0.7,1.2],["2Pnb",2.1,0.7,1.2],["2Pnc",2.3,0.7,1.2],["2Pnd",2.5,0.7,1.2],["2Pne",2.7,0.7,1.2],["2Pnt",1.0,1.1,2.3],["3APi",1.1,0.9,1.7],["3APns",1.4,1.3,2.9],["3Ie",2.0,0.9,1.5],["3Iea",2.2,0.9,1.5],["3Ieb",2.4,0.9,1.5],["3Ipe",1.8,1.5,1.2],["3Ipeq",2.0,1.5,1.2],["3Ipeqh",2.2,1.5,1.2],["3Ne",1.8,0.8,1.3],["3Nea",2.0,0.8,1.3],["3Neb",2.2,0.8,1.3],["3Nec",2.3,0.8,1.3],["3Nka",2.0,0.8,1.3],["3Nkb",2.2,0.8,1.3],["3Nkc",2.1,0.9,1.5],["3Npe",1.8,1.0,1.5],["3Npt",1.2,1.6,2.4],["3Nq",2.0,0.8,1.4],["3Nqh",2.0,0.8,1.5],["3Nt",1.0,1.2,2.4],["3Ntq",1.0,1.2,2.4],["3Pi",2.2,0.9,1.5],["3Pia",2.4,0.9,1.5],["3Pib",2.6,0.9,1.5],["3Pic",2.8,0.9,1.5],["3Pid",3.0,0.9,1.5],["3Pn",1.8,0.8,1.3],["3Pna",2.0,0.8,1.3],["3Pnb",2.2,0.8,1.3],["3Pnc",2.4,0.8,1.3],["3Pnd",2.6,0.8,1.3],["3Pne",2.8,0.8,1.3],["3Pnp",1.8,1.6,1.3],["3Pnpa",2.0,1.6,1.3],["3Pnpb",2.2,1.6,1.3],["3Pnpm",1.8,0.8,1.3],["3Pnpma",2.0,0.8,1.3],["3Pnpmb",2.2,0.8,1.3],["3Pnpt",1.2,1.6,2.4],["3Pnpta",1.2,1.6,2.4],["3Pnptb",1.2,1.6,2.4],["3Pnt",1.0,1.2,2.5],["4APi",1.4,1.0,1.8],["4APns",1.4,1.5,2.9],["4Ie",2.0,1.1,1.8],["4Iea",2.2,1.1,1.8],["4Ieb",2.4,1.1,1.8],["4Ipe",1.8,1.8,1.3],["4Ipeq",2.0,1.8,1.3],["4Ipeqh",2.2,1.8,1.3],["4Ne",1.8,0.9,1.5],["4Nea",2.0,0.9,1.5],["4Neb",2.2,0.9,1.5],["4Nec",2.3,0.9,1.5],["4Nka",2.0,0.9,1.5],["4Nkb",2.2,0.9,1.5],["4Nkc",2.1,0.9,1.7],["4Npe",1.8,1.0,1.5],["4Npeq",2.0,1.0,1.5],["4Npeqh",2.3,1.1,1.5],["4Npt",1.4,1.7,2.5],["4Nq",2.0,0.9,1.5],["4Nqh",2.1,1.0,1.5],["4Nt",1.0,1.2,2.7],["4Ntq",1.0,1.2,2.7],["4Pi",2.2,1.0,1.9],["4Pia",2.4,1.0,1.9],["4Pib",2.6,1.0,1.9],["4Pic",2.8,1.0,1.9],["4Pid",3.0,1.0,1.9],["4Pn",1.8,0.9,1.5],["4Pna",2.0,0.9,1.5],["4Pnb",2.2,0.9,1.5],["4Pnc",2.4,0.9,1.5],["4Pnd",2.6,0.9,1.5],["4Pne",2.8,0.9,1.5],["4Pnp",1.8,1.8,1.3],["4Pnpa",2.0,1.8,1.3],["4Pnpb",2.2,1.8,1.3],["4Pnpm",1.8,0.9,1.5],["4Pnpma",2.0,0.9,1.5],["4Pnpmb",2.2,0.9,1.5],["4Pnpt",1.4,1.7,2.5],["4Pnpta",1.4,1.7,2.5],["4Pnptb",1.4,1.7,2.5],["4Pnt",1.8,1.4,1.0],["5APi",1.4,1.0,1.9],["5APns",1.4,1.6,3.1],["5Ie",2.0,1.2,2.0],["5Iea",2.2,1.2,2.0],["5Ieb",2.4,1.2,2.0],["5Ipe",1.8,2.1,1.5],["5Ipeq",2.0,2.1,1.5],["5Ipeqh",2.2,2.1,1.5],["5Ne",2.0,1.0,1.5],["5Nea",2.2,1.0,1.5],["5Neb",2.4,1.0,1.5],["5Nec",2.6,1.0,1.5],["5Nka",2.2,1.0,1.5],["5Nkb",2.4,1.0,1.5],["5Nkc",2.4,1.0,1.7],["5Npe",2.0,1.0,1.5],["5Npeq",2.2,1.0,1.5],["5Npeqh",2.4,1.1,1.7],["5Npt",1.5,1.8,2.6],["5Nq",2.1,1.0,1.5],["5Nqh",2.2,1.1,1.7],["5Nt",1.2,1.6,2.7],["5Ntq",1.2,1.6,2.7],["5Pi",2.4,1.0,1.9],["5Pia",2.6,1.0,1.9],["5Pib",2.8,1.0,1.9],["5Pic",3.0,1.0,1.9],["5Pn",2.0,1.0,1.5],["5Pna",2.2,1.0,1.5],["5Pnb",2.4,1.0,1.5],["5Pnc",2.6,1.0,1.5],["5Pnd",2.8,1.0,1.5],["5Pne",3.0,1.0,1.5],["5Pnp",2.0,2.1,1.3],["5Pnpa",2.2,2.1,1.3],["5Pnpb",2.4,2.1,1.3],["5Pnpm",2.0,1.0,1.5],["5Pnpma",2.2,1.0,1.5],["5Pnpmb",2.4,1.0,1.5],["5Pnpt",1.4,1.8,2.6],["5Pnpta",1.4,1.8,2.6],["5Pnptb",1.4,1.8,2.6],["5Pnt",1.1,1.6,2.8],["6APi",1.4,1.2,2.1],["6APns",1.4,1.8,3.5],["6Ie",2.0,1.5,2.3],["6Iea",2.2,1.5,2.3],["6Ieb",2.4,1.5,2.3],["6Ipe",1.8,2.2,1.6],["6Ipeq",2.0,2.2,1.6],["6Ipeqh",2.2,2.2,1.7],["6Ne",2.0,1.1,1.7],["6Nea",2.2,1.1,1.7],["6Neb",2.4,1.1,1.7],["6Nec",2.6,1.1,1.7],["6Nka",2.2,1.1,1.7],["6Nkb",2.4,1.1,1.7],["6Nkc",2.4,1.1,1.9],["6Npe",2.0,1.1,1.7],["6Npeq",2.2,1.1,1.7],["6Npeqh",2.5,1.1,1.8],["6Npt",1.5,2.0,2.8],["6Nq",2.2,1.1,1.7],["6Nqh",2.3,1.1,1.8],["6Nt",1.2,1.6,2.8],["6Ntq",1.2,1.6,2.8],["6Pi",2.8,1.1,1.8],["6Pia",3.0,1.1,1.8],["6Pn",2.0,1.1,1.7],["6Pna",2.2,1.1,1.7],["6Pnb",2.4,1.1,1.7],["6Pnc",2.6,1.1,1.7],["6Pnd",2.8,1.1,1.7],["6Pne",3.0,1.1,1.7],["6Pnp",2.0,2.2,1.4],["6Pnpa",2.2,2.2,1.4],["6Pnpb",2.4,2.2,1.4],["6Pnpm",2.0,1.1,1.7],["6Pnpma",2.2,1.1,1.7],["6Pnpmb",2.4,1.1,1.7],["6Pnpt",1.4,1.9,2.8],["6Pnpta",1.4,1.9,2.8],["6Pnptb",1.4,1.9,2.8],["6Pnt",1.1,1.6,3.1],["7APi",1.4,1.3,2.2],["7APns",1.4,2.0,3.7],["7Ie",2.2,1.5,2.4],["7Ipe",1.8,2.3,1.8],["7Ipeq",2.0,2.3,1.8],["7Ipeqh",2.2,2.3,1.9],["7Ne",2.2,1.2,1.8],["7Nea",2.4,1.2,1.8],["7Neb",2.6,1.2,1.8],["7Npe",2.2,1.2,1.8],["7Npeq",2.4,1.2,1.8],["7Npeqh",2.5,1.2,2.1],["7Npt",1.6,2.2,3.0],["7Nq",2.3,1.1,1.8],["7Nqh",2.4,1.3,1.9],["7Nt",1.4,1.6,3.0],["7Ntq",1.4,1.6,3.0],["7Pi",3.0,1.2,2.1],["7Pn",2.2,1.2,1.8],["7Pna",2.4,1.2,1.8],["7Pnb",2.6,1.2,1.8],["7Pnc",2.8,1.2,1.8],["7Pnd",3.0,1.2,1.8],["7Pnp",2.2,2.3,1.4],["7Pnpa",2.4,2.3,1.4],["7Pnpb",2.6,2.3,1.4],["7Pnpm",2.2,1.2,1.8],["7Pnpma",2.4,1.2,1.8],["7Pnpmb",2.6,1.2,1.8],["7Pnpt",1.5,2.0,2.9],["7Pnpta",1.5,2.0,2.9],["7Pnptb",1.5,2.0,2.9],["7Pnt",1.2,1.6,3.2],["8APi",1.8,1.4,2.4],["8APns",1.8,2.1,3.9],["8Ie",2.2,1.7,2.6],["8Ipe",1.8,2.4,1.9],["8Ipeq",2.0,2.4,1.9],["8Ipeqh",2.2,2.4,2.0],["8Ne",2.2,1.3,1.9],["8Ne",2.4,1.3,1.9],["8Npe",2.2,1.3,1.9],["8Npeq",2.4,1.3,1.9],["8Npeqh",2.5,1.4,2.2],["8Npt",1.8,2.2,3.0],["8Nq",2.3,1.2,1.9],["8Nqh",2.4,1.4,2.0],["8Nt",1.4,1.6,3.2],["8Ntq",1.4,1.6,3.2],["8Pi",3.0,1.3,2.5],["8Pn",2.2,1.3,1.9],["8Pna",2.4,1.3,1.9],["8Pnb",2.6,1.3,1.9],["8Pnc",2.8,1.3,1.9],["8Pnd",3.0,1.3,1.9],["8Pnp",2.2,2.5,1.4],["8Pnpa",2.4,2.5,1.4],["8Pnpb",2.6,2.5,1.4],["8Pnpm",2.2,1.3,1.9],["8Pnpma",2.4,1.3,1.9],["8Pnpmb",2.6,1.3,1.9],["8Pnpt",1.5,2.3,3.0],["8Pnpta",1.5,2.3,3.0],["8Pnptb",1.5,2.3,3.0],["8Pnt",1.4,1.6,3.2],["9APi",1.8,1.6,2.5],["9APns",1.8,2.2,4.3],["9Ie",2.5,1.7,2.8],["9Ipe",2.0,2.5,1.9],["9Ipeq",2.2,2.5,1.9],["9Ipeqh",2.4,2.5,2.0],["9Ne",2.2,1.4,2.1],["9Npe",2.2,1.4,2.1],["9Npeq",2.4,1.4,2.1],["9Npeqh",2.6,1.5,2.3],["9Npt",1.8,2.4,3.2],["9Nt",1.5,1.6,3.2],["9Pn",2.2,1.4,2.1],["9Pna",2.4,1.4,2.1],["9Pnb",2.6,1.4,2.1],["9Pnc",2.8,1.4,2.1],["9Pnd",3.0,1.4,2.1],["9Pnp",2.2,2.6,1.6],["9Pnpa",2.4,2.6,1.6],["9Pnpb",2.6,2.6,1.6],["9Pnpm",2.2,1.4,2.1],["9Pnpma",2.4,1.4,2.1],["9Pnpmb",2.6,1.4,2.1],["9Pnpt",1.6,2.4,3.2],["9Pnpta",1.6,2.4,3.2],["9Pnptb",1.6,2.4,3.2],["9Pnt",1.5,1.6,3.3]];
 function ftSet(){var u=$('tl'),inp=$('ty');
- function show(){var v=inp.value.trim().toUpperCase(),r=FT.filter(function(e){return !v||e[0].toUpperCase().indexOf(v)>=0}).slice(0,60);u.innerHTML=r.map(function(e){return '<li>'+e[0]+'</li>'}).join('');u.hidden=!r.length}
+ function show(){var v=inp.value.trim().toUpperCase(),r=FT.filter(function(e){return !v||e[0].toUpperCase().startsWith(v)}).slice(0,60);u.innerHTML=r.map(function(e){return '<li>'+e[0]+'</li>'}).join('');u.hidden=!r.length}
  inp.addEventListener('input',show);inp.addEventListener('focus',show);
  u.addEventListener('mousedown',function(e){e.preventDefault()});
  u.addEventListener('click',function(e){var li=e.target.closest('li');if(!li)return;inp.value=li.textContent;u.hidden=true;ft()});
@@ -177,7 +217,15 @@ function ftSet(){var u=$('tl'),inp=$('ty');
 function ft(){var v=$('ty').value.trim().toUpperCase(),x=null,k;
  for(k=0;k<FT.length;k++)if(FT[k][0].toUpperCase()===v){x=FT[k];break}
  if(!x&&v)for(k=0;k<FT.length;k++)if(FT[k][0].toUpperCase().indexOf(v)===0){x=FT[k];break}
- if(x){$('fa').value=x[2];$('fb').value=x[3];$('fh').value=x[1]}
+ if(x){
+  $('fa').value=x[2];
+  $('fb').value=x[3];
+  $('fh').value=x[1];
+
+  if(/APi|APns/i.test(x[0])){
+    $('ea').value=0;
+  }
+}
  blind()}
 function blind(){
  var o=$('out3'),I=num('i'),E=num('ea'),AR=num('ar'),A=num('fa'),B=num('fb'),HF=num('fh');
@@ -229,11 +277,256 @@ function render(){
   });
 });
 ['i','R','d','H','f'].forEach(function(id){$(id).addEventListener('input',render)});
-ftSet();$('ty').addEventListener('input',ft);['fa','fb','fh','ea','ar'].forEach(function(id){$(id).addEventListener('input',blind)});$('tes').addEventListener('change',blind);
-render();
+window.VERIF_BPE_PRET = false;
+
+window.demarrerCalculateurBPE = function () {
+  if (window.VERIF_BPE_PRET) return;
+  window.VERIF_BPE_PRET = true;
+
+  ftSet();
+  $('ty').addEventListener('input',ft);
+  ['fa','fb','fh','ea','ar'].forEach(function(id){
+    $(id).addEventListener('input',blind);
+  });
+  $('tes').addEventListener('change',blind);
+
+  render();
+};
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
 </script>
+
+
+<script>
+AdminAuth.initialiser({
+  application: "VERIF_BPE",
+  persistSession: true
+});
+</script>
+
+<script>
+window.chargerDonneesBPE = async function () {
+  const sb = AdminAuth.obtenirClient();
+
+  const [consoles, fouilles, antibalancants] = await Promise.all([
+    sb.from("verif_bpe_consoles").select("donnees").eq("id", "principal").single(),
+    sb.from("verif_bpe_fouilles").select("donnees").eq("id", "principal").single(),
+    sb.from("verif_bpe_antibalancants").select("donnees").eq("id", "principal").single()
+  ]);
+
+  if (consoles.error) throw consoles.error;
+  if (fouilles.error) throw fouilles.error;
+  if (antibalancants.error) throw antibalancants.error;
+
+  const donneesA = antibalancants.data.donnees;
+
+  if (
+    !Array.isArray(consoles.data.donnees) ||
+    !Array.isArray(fouilles.data.donnees) ||
+    !donneesA.FA || !donneesA.CC || !donneesA.CK
+  ) {
+    throw new Error("Les catalogues VERIF BPE sont incomplets.");
+  }
+
+  T = consoles.data.donnees;
+  FT = fouilles.data.donnees;
+  FA = donneesA.FA;
+  CC = donneesA.CC;
+  CK = donneesA.CK;
+
+  window.demarrerCalculateurBPE();
+
+  console.log("VERIF BPE chargé depuis Supabase :", {
+    consoles: T.length,
+    fouilles: FT.length,
+    antibalancants: Object.keys(FA).length,
+    coefficients: CC,
+    references: CK
+  });
+
+  return true;
+};
+</script>
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const overlay = $("auth-overlay");
+  const formLogin = $("form-login");
+  const formSignup = $("form-signup");
+  const attente = $("attente-validation");
+  const erreur = $("auth-error");
+  const message = $("auth-message");
+
+  function afficherErreur(texte) {
+    erreur.textContent = texte || "";
+  }
+
+  function afficherAttente(texte) {
+    formLogin.style.display = "none";
+    formSignup.style.display = "none";
+    attente.style.display = "block";
+    message.textContent = texte;
+  }
+
+async function afficherApplication() {
+  try {
+    afficherErreur("Chargement des données VERIF BPE...");
+
+    await window.chargerDonneesBPE();
+
+    afficherErreur("");
+    overlay.style.display = "none";
+
+  } catch (e) {
+    afficherErreur("Erreur de chargement des données : " + e.message);
+    overlay.style.display = "flex";
+  }
+}
+
+  async function verifier() {
+    try {
+      afficherErreur("");
+      const resultat = await AdminAuth.verifierAcces();
+
+      if (resultat.autorise) {
+        afficherApplication();
+      } else if (resultat.connecte) {
+        afficherAttente("Compte connecté. Accès VERIF BPE en attente d'autorisation.");
+      } else {
+        formLogin.style.display = "block";
+        formSignup.style.display = "none";
+        attente.style.display = "none";
+        overlay.style.display = "flex";
+      }
+    } catch (e) {
+      afficherErreur(e.message);
+    }
+  }
+
+  $("go-signup").addEventListener("click", function (e) {
+    e.preventDefault();
+    afficherErreur("");
+    formLogin.style.display = "none";
+    formSignup.style.display = "block";
+    attente.style.display = "none";
+    $("auth-subtitle").textContent = "Créer votre compte";
+  });
+
+  $("go-login").addEventListener("click", function (e) {
+    e.preventDefault();
+    afficherErreur("");
+    formSignup.style.display = "none";
+    formLogin.style.display = "block";
+    attente.style.display = "none";
+    $("auth-subtitle").textContent = "Connexion à votre compte";
+  });
+
+  formLogin.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const bouton = $("btn-login");
+    bouton.disabled = true;
+    afficherErreur("");
+
+    try {
+      const resultat = await AdminAuth.connecter(
+        $("login-email").value,
+        $("login-password").value
+      );
+
+      if (resultat.autorise) {
+        afficherApplication();
+      } else {
+        afficherAttente("Compte connecté. Vous devez demander un accès à VERIF BPE.");
+      }
+    } catch (e) {
+      afficherErreur(e.message);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  formSignup.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const bouton = $("btn-signup");
+    bouton.disabled = true;
+    afficherErreur("");
+
+    try {
+      const password = $("signup-password").value;
+
+      if (password !== $("signup-password-confirm").value) {
+        throw new Error("Les deux mots de passe ne correspondent pas.");
+      }
+
+      const resultat = await AdminAuth.inscrire(
+        $("signup-email").value,
+        password,
+        $("signup-nom").value,
+        $("signup-prenom").value
+      );
+
+      if (resultat.session) {
+        const droits = await AdminAuth.verifierAcces();
+
+        if (droits.autorise) {
+          afficherApplication();
+        } else {
+          afficherAttente("Compte créé. Vous pouvez maintenant demander un accès à VERIF BPE.");
+        }
+      } else {
+        afficherAttente("Compte créé. Consultez votre boîte e-mail pour confirmer votre inscription, puis connectez-vous.");
+        $("btn-demande-acces").style.display = "none";
+      }
+    } catch (e) {
+      afficherErreur(e.message);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  $("btn-demande-acces").addEventListener("click", async function () {
+    const bouton = $("btn-demande-acces");
+    bouton.disabled = true;
+    afficherErreur("");
+
+    try {
+      await AdminAuth.demanderAcces("Demande d'accès à VERIF BPE");
+      afficherAttente("Votre demande d'accès à VERIF BPE a bien été transmise. Elle est en attente de validation.");
+      bouton.style.display = "none";
+    } catch (e) {
+      afficherErreur(e.message);
+      bouton.disabled = false;
+    }
+  });
+
+  $("btn-recheck").addEventListener("click", verifier);
+
+  $("btn-logout-attente").addEventListener("click", async function () {
+    try {
+      await AdminAuth.deconnecter();
+      afficherErreur("");
+      formLogin.style.display = "block";
+      formSignup.style.display = "none";
+      attente.style.display = "none";
+      overlay.style.display = "flex";
+      $("auth-subtitle").textContent = "Connexion à votre compte";
+    } catch (e) {
+      afficherErreur(e.message);
+    }
+  });
+
+  verifier();
+})();
+</script>
+
 </body>
 </html>
