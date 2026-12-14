@@ -100,11 +100,19 @@ small{color:var(--mut);display:block;margin-top:8px;font-size:12px}
 </div>
 <div class="card">
 <div class="k"><b>② Caténaire</b></div>
+<label>Conducteur</label><div class="seg" id="cd"><button data-v="CN" class="on">CN</button><button data-v="CNR">CNR</button><button data-v="CR">CR</button></div>
+
+<label>Type de support</label>
+<div class="seg" id="ts">
+  <button data-v="Console" class="on">CONSOLE</button>
+  <button data-v="Chaise">CHAISE</button>
+</div>
 <label>Montage</label>
 <div class="seg" id="mt"><button data-v="Compression" class="on">Compression</button><button data-v="Tension">Tension</button></div>
+
 <label>Cas</label>
 <div class="seg" id="cs"><button data-v="Alignement" class="on">Alignement</button><button data-v="Int">Intérieur courbe</button><button data-v="Ext">Extérieur courbe</button></div>
-<label>Conducteur</label><div class="seg" id="cd"><button data-v="CN" class="on">CN</button><button data-v="CNR">CNR</button><button data-v="CR">CR</button></div>
+
 <label>Environnement</label><div class="seg" id="zn"><button data-v="N" class="on">Normal</button><button data-v="M">Maritime / pollué</button></div>
 <label>Vent</label><div class="seg" id="vt"><button data-v="n" class="on">Non ventée</button><button data-v="v">Ventée</button></div>
 </div>
@@ -112,18 +120,21 @@ small{color:var(--mut);display:block;margin-top:8px;font-size:12px}
 <div class="card r" id="out3" data-t="Fouille · blindage · LTV"></div>
 <div class="card r" id="out" data-t="Console / chaise (VZC 21417)"></div>
 <div class="card r" id="out2" data-t="Antibalançant (IGTE 21414)"></div>
-<small>A = d × Hfc / 1,51 (d converti en m). i ≤ 3 m : console (feuille 2) ; i &gt; 3 m : chaise (feuille 3). Chaise en tension avec R &lt; 5000 m : L ≥ i + 3,07 (décalage mini 0,50 m). Toujours vérifier sur le plan.</small>
+<small>A = d × Hfc / 1,51 (d converti en m). Type de support sélectionné : console (feuille 2) ou chaise (feuille 3). Pour i supérieur à 3 m, la chaise est obligatoire. Chaise en tension avec R &lt; 5000 m : L ≥ i + 3,07 (décalage mini 0,50 m). Toujours vérifier sur le plan.</small>
 </main>
 <script>
 var T=[];
-var st={mt:'Compression',cs:'Alignement',cd:'CN',zn:'N',vt:'n'};
+var st={mt:'Compression',ts:'Console',cs:'Alignement',cd:'CN',zn:'N',vt:'n'};
 function $(id){return document.getElementById(id)}
 function num(id){var v=$(id).value.replace(',','.');return v===''?NaN:parseFloat(v)}
 function f2(x){return x.toFixed(2).replace('.',',')}
 function f3(x){return x.toFixed(3).replace('.',',')}
 function calc(){
   var i=num('i'); if(isNaN(i))return{wait:'Saisis i pour commencer.'};
-  var comp=st.mt==='Compression', chaise=i>3, L,fm;
+  var comp=st.mt==='Compression', chaise=st.ts==='Chaise', L,fm;
+  if(i>3 && !chaise){
+  return{err:'Non conforme : pour i supérieur à 3 m, une CHAISE est obligatoire.'};
+}
   if(st.cs==='Alignement'){
     var c=comp?1.60:0.82; L=i+c; fm='L ≥ i + '+f2(c);
   } else {
@@ -168,7 +179,11 @@ var FA={};
 
 function anti(){
   var o=$('out2'),i=num('i'); if(isNaN(i)){o.innerHTML='';return}
-  var T=st.mt==='Tension',cs=st.cs,ch=i>3,R=num('R'),f=num('f')/1000,dm=num('d'),H=num('H'),A=0,e='',key,X,fm,ic=0;
+  var T=st.mt==='Tension',cs=st.cs,ch=st.ts==='Chaise',R=num('R'),f=num('f')/1000,dm=num('d'),H=num('H'),A=0,e='',key,X,fm,ic=0;
+  if(i>3 && !ch){
+  o.innerHTML='<div class="err">Non conforme : i supérieur à 3 m, une CHAISE est obligatoire. Calcul de l’antibalançant impossible.</div>';
+  return;
+}
   if(isNaN(f))f=0; var b=(ch?1:i)+0.785,af=Math.abs(f);
   if(cs!=='Alignement'){ if(isNaN(R)||isNaN(dm)||isNaN(H)){o.innerHTML='';return} A=dm/1000*H/1.51; }
   if(cs==='Alignement'){key=T?'T104':'C104';X=T?b-af:b+af;fm=T?'i + 0,785 − |f|':'i + 0,785 + |f|';}
@@ -225,7 +240,7 @@ function blind(){
  if(HF>HFs)al.push('4 – fond de fouille H &gt; '+f2(HFs)+' m');
  var h='<div class="k">Valeurs théoriques</div>'
   +'<div><b>D = '+f2(D)+' m</b> · BMax = '+f2(BMax)+' · DMin = '+f2(DMin)+'</div><div class="k">TBF = '+f2(TBF)+' m · NIT = '+f2(NIT)+' m</div>';
- if(!al.length){h+='<div class="res"><b>✅ Pas de blindage</b><div class="k">I mini avant blindage = '+f2(Math.max(I+DMin-D,I+B-BMax))+' m</div></div>'}
+ if(!al.length){h+='<div class="res"><b>✅ Pas de blindage</b></div>'}
  else al.forEach(function(t){h+='<div class="err" style="margin-top:6px">🚨 '+t+'</div>'});
  h+='<div class="k" style="margin-top:6px">P2 (sol) = '+f2(TBF-(AR-31)/100)+' m · P1 = '+f2(2/3*(D-2.5)-(AR-31)/100)+' m</div>';
  if(al.length&&NIT>TBF)h+='<div class="err" style="margin-top:6px">🚨 LTV 72H '+(D>3?'après fouille':'après comblement béton')+'<br>I mini pour éviter LTV = '+f2(I+(NIT-TBF)+0.01)+' m</div>';
@@ -253,7 +268,7 @@ function render(){
   }
   o.innerHTML=h;
 }
-['mt','cs','cd','zn','vt'].forEach(function(id){
+['mt','ts','cs','cd','zn','vt'].forEach(function(id){
   $(id).addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b)return;
     st[id]=b.getAttribute('data-v');
