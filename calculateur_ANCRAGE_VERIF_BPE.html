@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Calculateur Massif & Ancrage Caténaire - SNCF IGTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-surface: #111827;
+      --bg-card: #1a2234;
+      --bg-card-hover: #222d42;
+      --bg-input: #0f1623;
+      --border-subtle: #2a364f;
+      --border-strong: #3b4c6e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-cyan: #06b6d4;
+      --accent-cyan-bg: rgba(6, 182, 212, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-bg: rgba(16, 185, 129, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-bg: rgba(244, 63, 94, 0.15);
+      --accent-indigo: #6366f1;
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Header Sticky */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+    }
+
+    .brand-title h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-title p {
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-reset {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+      background: var(--accent-rose-bg);
+      border-color: var(--accent-rose);
+      color: #fda4af;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Sections & Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      background: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    /* Segmented Controls (System & Mode) */
+    .segmented-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .segmented-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sys-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .sys-btn .sys-volt {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .sys-btn .sys-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .sys-btn.active-1500 {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.06));
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3);
+    }
+
+    .sys-btn.active-1500 .sys-volt {
+      color: #fbbf24;
+    }
+
+    .sys-btn.active-25000 {
+      background: linear-gradient(180deg, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.06));
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.3);
+    }
+
+    .sys-btn.active-25000 .sys-volt {
+      color: #22d3ee;
+    }
+
+    /* Reference Temperature Toggle (1500V) */
+    .temp-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .temp-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .temp-label span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .temp-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .temp-pill {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .temp-pill.active {
+      background: var(--accent-amber);
+      color: #090d16;
+      border-color: var(--accent-amber);
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-cyan);
+      color: #090d16;
+      border-color: var(--accent-cyan);
+    }
+
+    /* Preset Grid */
+    .preset-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preset-mult-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 8px;
+    }
+
+    .preset-mult-bar span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mult-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mult-btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .mult-btn.active {
+      background: var(--accent-emerald);
+      color: #090d16;
+      border-color: var(--accent-emerald);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 8px;
+    }
+
+    .preset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preset-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .preset-card.selected {
+      border: 2px solid var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .preset-code {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .preset-desc {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .preset-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      color: var(--accent-cyan);
+    }
+
+    /* Custom / Multi-Conductors Accordion & Rows */
+    .search-bar {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-bar:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .cat-group {
+      margin-bottom: 14px;
+    }
+
+    .cat-group-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-amber);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .cond-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cond-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .cond-item.has-qty {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    .cond-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cond-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .cond-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .badge-spec {
+      background: var(--bg-input);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge-force {
+      background: var(--accent-emerald-bg);
+      color: #34d399;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .badge-na {
+      background: rgba(100, 116, 139, 0.2);
+      color: var(--text-dim);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:active {
+      transform: scale(0.92);
+    }
+
+    .qty-btn.plus {
+      background: var(--accent-cyan-bg);
+      border-color: rgba(6, 182, 212, 0.4);
+      color: var(--accent-cyan);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* Manual Tension Input */
+    .manual-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .manual-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px 14px;
+    }
+
+    .manual-input-wrap:focus-within {
+      border-color: var(--accent-cyan);
+    }
+
+    .manual-input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 10px 0;
+      outline: none;
+    }
+
+    .manual-unit {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      padding-left: 8px;
+    }
+
+    /* Active Composition Summary */
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent-cyan);
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .summary-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-row-title {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .summary-row-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .summary-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .summary-force {
+      font-weight: 800;
+      color: #34d399;
+      font-size: 0.9rem;
+    }
+
+    .btn-remove-item {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .btn-remove-item:hover {
+      color: var(--accent-rose);
+    }
+
+    /* RESULT PANEL (HERO MASSIF & IGTE) */
+    .result-card {
+      background: linear-gradient(180deg, #131d31 0%, #0e1525 100%);
+      border: 2px solid var(--accent-cyan);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(6, 182, 212, 0.16);
+    }
+
+    .tension-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .tension-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .tension-value {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .tension-value span {
+      font-size: 1.1rem;
+      color: var(--accent-cyan);
+    }
+
+    .range-pill {
+      background: var(--accent-cyan-bg);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #67e8f9;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* Massif Big Boxes */
+    .massif-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .massif-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .massif-box.normaux {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
+      border: 2px solid var(--accent-amber);
+    }
+
+    .massif-box.sureleves {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.06));
+      border: 2px solid var(--accent-emerald);
+    }
+
+    .massif-type-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .massif-code {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .massif-box.normaux .massif-code {
+      color: #fbbf24;
+    }
+
+    .massif-box.sureleves .massif-code {
+      color: #34d399;
+    }
+
+    .massif-box.acn {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(6, 182, 212, 0.08));
+      border: 2px solid var(--accent-indigo);
+      grid-column: 1 / -1;
+    }
+
+    .massif-box.acn .massif-code {
+      color: #a5b4fc;
+      font-size: 1.85rem;
+    }
+
+    .family-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg-input);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .fam-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fam-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .acn-variants {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .acn-variants.two-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .variant-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .variant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .variant-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+    }
+
+    .variant-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(42, 54, 79, 0.6);
+    }
+
+    .variant-row:last-child {
+      border-bottom: none;
+    }
+
+    .variant-lbl {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .variant-val {
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .btn-switch-ap {
+      margin-top: 10px;
+      background: var(--accent-amber);
+      color: #090d16;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .massif-plan {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Nomenclature IGTE Table */
+    .nomenclature-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .nom-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .nom-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nom-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .nom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .nom-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nom-ref {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .nom-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .nom-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Hardware Mini Strip */
+    .hardware-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hw-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .hw-num {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .hw-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hw-plan {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* Warning / Alert Banner */
+    .alert-banner {
+      background: var(--accent-rose-bg);
+      border: 1px solid var(--accent-rose);
+      color: #fecdd3;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Sticky Bottom Quick-View Bar on Mobile */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(15, 22, 35, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .sticky-footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sf-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sf-tension {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .sf-tension strong {
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .sf-massif {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    .sf-btn {
+      background: var(--accent-cyan);
+      color: #090d16;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mode-accordion {
+      margin-top: 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .mode-accordion > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mode-accordion > summary::-webkit-details-marker { display: none; }
+    .mode-accordion > summary::after { content: "+"; float: right; color: var(--accent-cyan); font-size: 1.1rem; }
+    .mode-accordion[open] > summary::after { content: "−"; }
+    .mode-accordion > div:not(.preset-controls) { padding: 0 12px 12px; }
+    .mode-accordion > .preset-controls { padding: 0 12px 12px; }
+  </style>
+</head>
+<body>
+
+  <main>
+    <!-- ÉTAPE 2 : MODE DE SÉLECTION -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title">
+          <span class="step-badge">2</span>
+          Caténaire & Conducteurs
+        </div>
+      </div>
+
+      <!-- Sous-chapitres repliés au démarrage -->
+      <details class="mode-accordion" id="accPreset">
+        <summary onclick="setMode('preset')">Preset Caténaire</summary>
+        <div id="viewPreset" class="preset-controls">
+        <div class="preset-mult-bar">
+          <span>Nombre d'ancrages identiques sur le massif :</span>
+          <div class="mult-group">
+            <button type="button" class="mult-btn active" id="mult1" onclick="setPresetMultiplier(1)">×1</button>
+            <button type="button" class="mult-btn" id="mult2" onclick="setPresetMultiplier(2)">×2</button>
+            <button type="button" class="mult-btn" id="mult3" onclick="setPresetMultiplier(3)">×3</button>
+          </div>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+        </div>
+      </details>
+
+      <!-- VUE B : MULTI-CONDUCTEURS -->
+      <details class="mode-accordion" id="accCustom">
+        <summary onclick="setMode('custom')">Conducteurs</summary>
+        <div id="viewCustom">
+          <input type="search" class="search-bar" id="conductorSearch" placeholder="Filtrer par section, matière, usage (ex: 107, Bronze, Feeder)..." oninput="renderConductors()">
+          <div id="conductorsContainer"></div>
+        </div>
+      </details>
+
+      <!-- VUE C : TENSION LIBRE -->
+      <details class="mode-accordion" id="accManual">
+        <summary onclick="setMode('manual')">Tension Libre</summary>
+        <div id="viewManual" class="manual-box">
+          <label for="manualTensionInput" style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">
+            Saisir directement la tension mécanique maximale totale à -10°C :
+          </label>
+          <div class="manual-input-wrap">
+            <input type="number" id="manualTensionInput" inputmode="decimal" step="0.1" min="0" max="250" placeholder="0.0" oninput="updateManualTension(this.value)">
+            <span class="manual-unit mono">kN</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- RÉCAPITULATIF DES CONDUCTEURS SÉLECTIONNÉS -->
+    <section class="card" id="summarySection">
+      <div class="section-header">
+        <div class="section-title">
+          Détail des efforts (-10°C)
+        </div>
+        <span class="mono" style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: 700;" id="itemCountBadge">0 conducteur</span>
+      </div>
+      <div id="summaryContent"></div>
+    </section>
+
+    <!-- ÉTAPE 3 : RÉSULTATS MASSIF & ARMEMENT IGTE -->
+    <section class="result-card" id="resultSection">
+      <div class="tension-hero">
+        <div>
+          <div class="tension-label">Tension Totale Ancrée (-10°C)</div>
+          <div class="tension-value mono" id="totalTensionDisplay">0,0 <span>kN</span></div>
+        </div>
+        <div class="range-pill mono" id="tensionRangePill">Plage : —</div>
+      </div>
+
+      <div id="resultBody">
+        <div class="empty-state">
+          Sélectionnez une caténaire ou ajoutez des conducteurs ci-dessus pour déterminer le massif d'ancrage et la nomenclature IGTE.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barre flottante mobile de synthèse rapide -->
+  <div class="sticky-footer">
+    <div class="sticky-footer-inner">
+      <div class="sf-left">
+        <div class="sf-tension">Effort (-10°C) : <strong class="mono" id="footerTension">0,0 kN</strong></div>
+        <div class="sf-massif mono" id="footerMassif">Massif : —</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="sf-btn" id="btn-save-ancrage" onclick="saveAncrage()">Enregistrer</button>
+        <span id="bpe-save-status" style="font-size:11px;color:var(--text-muted);"></span>
+        <button type="button" class="sf-btn" onclick="scrollToResult()">Voir Massif & IGTE ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DONNÉES EXACTE DES CONDUCTEURS (SNCF IGTE 1500V & 25000V)
+    // =========================================================================
+    const CONDUCTORS_1500V = [
+      // Fils de contact / Lignes de contact
+      { id: '1500_fc_lcs_lcd', cat: 'Fil / Ligne de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Ligne de contact simple LCS ou double LCD', t15: 13.5, t25: 15.7 },
+      { id: '1500_fc_lcdr', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Ligne de contact double renforcée LCDR', t15: 21.2, t25: 24.3 },
+      { id: '1500_fc_cn_cs_cl', cat: 'Fil / Ligne de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaires normales, simples et légères (CN, CS, CL)', t15: 15.5, t25: 17.7 },
+      { id: '1500_fc_cr_cnr', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire renforcée et normale renforcée (CR, CNR)', t15: 21.4, t25: null },
+      { id: '1500_fc_csr', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire simple renforcée (CSR)', t15: 21.7, t25: null },
+      { id: '1500_fc_lacs_lacd', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Ligne aérienne de contact simple LACS ou double LACD', t15: 15.0, t25: null },
+      { id: '1500_fc_csrr_v160', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact CSRR V160 STI', t15: 10.0, t25: null },
+      { id: '1500_fc_csrr_v220', cat: 'Fil / Ligne de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact CSRR V220 STI', t15: 14.0, t25: null },
+      { id: '1500_fc_cl_reg', cat: 'Fil / Ligne de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire légère régularisée (CL Rég.)', t15: 10.0, t25: null },
+
+      // Porteurs
+      { id: '1500_p_cl_bz', cat: 'Porteur principal', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur de caténaire légère (CL)', t15: 13.9, t25: 14.8 },
+      { id: '1500_p_cl_reg', cat: 'Porteur principal', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur de caténaire légère régularisée (CL Rég.)', t15: 10.0, t25: null },
+      { id: '1500_p_cr_bz37', cat: 'Porteur principal', section: '116 mm²', mat: 'BRONZE 37%', label: 'Porteur de caténaire renforcée (CR)', t15: 27.2, t25: null },
+      { id: '1500_p_cs_bz72', cat: 'Porteur principal', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur de caténaire simple (CS)', t15: 22.4, t25: 24.1 },
+      { id: '1500_p_csr_bz72', cat: 'Porteur principal', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur de caténaire simple renforcée (CSR)', t15: 21.2, t25: null },
+      { id: '1500_p_cn_cnr_bz72', cat: 'Porteur principal', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur de caténaire normale et normale renforcée (CN, CNR)', t15: 22.4, t25: 24.1 },
+      { id: '1500_p_csrr_sti', cat: 'Porteur principal', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur de caténaire CSRR STI', t15: 18.0, t25: null },
+      { id: '1500_p_cl_alu', cat: 'Porteur principal', section: '228 mm²', mat: 'ALUMINIUM ACIER', label: 'Porteur de caténaire légère (CL Alu-Acier)', t15: 20.4, t25: null },
+      { id: '1500_p_cs_alu', cat: 'Porteur principal', section: '228 mm²', mat: 'ALUMINIUM ACIER', label: 'Porteur de caténaire simple (CS Alu-Acier)', t15: 23.7, t25: null },
+      { id: '1500_p_cn_alu', cat: 'Porteur principal', section: '228 mm²', mat: 'ALUMINIUM ACIER', label: 'Porteur de caténaire normale (CN Alu-Acier)', t15: 23.8, t25: null },
+
+      // Porteurs auxiliaires
+      { id: '1500_pa_cn_cu', cat: 'Porteur auxiliaire', section: '104 mm²', mat: 'CUIVRE', label: 'Porteur auxiliaire de caténaire normale (CN)', t15: 10.4, t25: 12.5 },
+      { id: '1500_pa_cnr_cu', cat: 'Porteur auxiliaire', section: '104 mm²', mat: 'CUIVRE', label: 'Porteur auxiliaire de caténaire normale renforcée (CNR)', t15: 10.4, t25: null },
+      { id: '1500_pa_cr_cu', cat: 'Porteur auxiliaire', section: '143 mm²', mat: 'CUIVRE', label: 'Porteur auxiliaire de caténaire renforcée (CR)', t15: 14.3, t25: null },
+      { id: '1500_pa_cn_alu', cat: 'Porteur auxiliaire', section: '178 mm²', mat: 'ALUMINIUM ACIER', label: 'Porteur auxiliaire de caténaire normale (CN Alu-Acier)', t15: 14.0, t25: null },
+
+      // Feeders & CdPA
+      { id: '1500_f_145_cu', cat: 'Feeder & CdPA', section: '145,8 mm²', mat: 'CUIVRE', label: 'Feeder (caténaire Cuivre)', t15: 16.7, t25: 18.8 },
+      { id: '1500_f_145_alim', cat: 'Feeder & CdPA', section: '145,8 mm²', mat: 'CUIVRE', label: 'Feeder d\'alimentation', t15: 3.0, t25: 5.0 },
+      { id: '1500_f_262_cu', cat: 'Feeder & CdPA', section: '262 mm²', mat: 'CUIVRE', label: 'Feeder (caténaire Cuivre)', t15: 29.9, t25: 33.6 },
+      { id: '1500_f_262_lacd', cat: 'Feeder & CdPA', section: '262 mm²', mat: 'CUIVRE', label: 'Feeder (LACD)', t15: 21.0, t25: null },
+      { id: '1500_f_262_csrr', cat: 'Feeder & CdPA', section: '262 mm²', mat: 'CUIVRE', label: 'Feeder (caténaire SNCF CSRR STI)', t15: 25.3, t25: null },
+      { id: '1500_f_262_alim', cat: 'Feeder & CdPA', section: '262 mm²', mat: 'CUIVRE', label: 'Feeder d\'alimentation', t15: 5.0, t25: 8.5 },
+      { id: '1500_f_288_alucu', cat: 'Feeder & CdPA', section: '288 mm²', mat: 'ALUMINIUM ACIER', label: 'Feeder (caténaire Aluminium Cuivre)', t15: 19.7, t25: null },
+      { id: '1500_f_288_cu', cat: 'Feeder & CdPA', section: '288 mm²', mat: 'ALUMINIUM ACIER', label: 'Feeder (caténaire Cuivre)', t15: 23.8, t25: 27.7 },
+      { id: '1500_f_228_alu', cat: 'Feeder & CdPA', section: '228 mm²', mat: 'ALUMINIUM ACIER', label: 'Feeder', t15: 21.3, t25: 24.4 },
+      { id: '1500_cdpa', cat: 'Feeder & CdPA', section: '93,3 mm²', mat: 'ALUMINIUM ACIER', label: 'CdPA', t15: 7.5, t25: 9.0 }
+    ];
+
+    const CONDUCTORS_25000V = [
+      // Conducteurs Non Régularisés
+      { id: '25k_nr_fc_10', cat: 'Non Régularisés', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact (T=10kN +15°C)', t15: 15.5, t25: 15.5 },
+      { id: '25k_nr_tram_8', cat: 'Non Régularisés', section: '107 mm²', mat: 'CUIVRE', label: 'Fil tramway (T=8kN +15°C)', t15: 13.3, t25: 13.3 },
+      { id: '25k_nr_p_10', cat: 'Non Régularisés', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur (T=10kN +15°C)', t15: 12.3, t25: 12.3 },
+      { id: '25k_nr_ac_35', cat: 'Non Régularisés', section: '35 mm²', mat: 'BRONZE 60%', label: 'Anticheminement 35 mm²', t15: 7.3, t25: 7.3 },
+      { id: '25k_nr_ac_65', cat: 'Non Régularisés', section: '65 mm²', mat: 'BRONZE 60%', label: 'Anticheminement 65 mm²', t15: 12.4, t25: 12.4 },
+      { id: '25k_nr_ac_116', cat: 'Non Régularisés', section: '116 mm²', mat: 'BRONZE 72%', label: 'Anticheminement 116 mm²', t15: 16.1, t25: 16.1 },
+      { id: '25k_nr_cdpa', cat: 'Non Régularisés', section: '93,3 mm²', mat: 'ALUMINIUM ACIER', label: 'CdPA', t15: 7.5, t25: 7.5 },
+      { id: '25k_nr_cdpa_surch', cat: 'Non Régularisés', section: '93,3 mm²', mat: 'ALUMINIUM ACIER', label: 'CdPA surchargé par un feeder isolé Al 240mm²', t15: 12.5, t25: 12.5 },
+      { id: '25k_nr_cdpa_t98', cat: 'Non Régularisés', section: '93,3 mm²', mat: 'ALUMINIUM ACIER', label: 'CdPA surchargé par un feeder isolé Al 240mm² Type 98', t15: 13.3, t25: 13.3 },
+      { id: '25k_nr_f_145', cat: 'Non Régularisés', section: '145,8 mm²', mat: 'CUIVRE', label: 'Feeder Cuivre 145,8 mm²', t15: 13.6, t25: 13.6 },
+      { id: '25k_nr_f_262', cat: 'Non Régularisés', section: '262 mm²', mat: 'CUIVRE', label: 'Feeder Cuivre 262 mm²', t15: 19.8, t25: 19.8 },
+      { id: '25k_nr_f_288', cat: 'Non Régularisés', section: '288 mm²', mat: 'ALUMINIUM ACIER', label: 'Feeder Alu-Acier 288 mm²', t15: 18.2, t25: 18.2 },
+      { id: '25k_nr_f_228', cat: 'Non Régularisés', section: '228 mm²', mat: 'ALUMINIUM ACIER', label: 'Feeder Alu-Acier 228 mm²', t15: 14.8, t25: 14.8 },
+
+      // Conducteurs Régularisés - Fils de contact
+      { id: '25k_reg_fc_7_11', cat: 'Régularisés — Fils de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire 7/11kN LAC 25TT', t15: 11.0, t25: 11.0 },
+      { id: '25k_reg_fc_lcsr', cat: 'Régularisés — Fils de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact de LCSR', t15: 15.0, t25: 15.0 },
+      { id: '25k_reg_fc_lac25tt', cat: 'Régularisés — Fils de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact de LAC 25TT', t15: 18.0, t25: 18.0 },
+      { id: '25k_reg_fc_85_v200', cat: 'Régularisés — Fils de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire 8,5/11,5kN, 10/12kN, type 85, SNCF V200 STI', t15: 12.0, t25: 12.0 },
+      { id: '25k_reg_fc_10_v160', cat: 'Régularisés — Fils de contact', section: '107 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire 10/10kN, type 98 et SNCF V160 STI', t15: 10.0, t25: 10.0 },
+      { id: '25k_reg_fc_14_15', cat: 'Régularisés — Fils de contact', section: '120 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire 14/15kN', t15: 15.0, t25: 15.0 },
+      { id: '25k_reg_fc_v300', cat: 'Régularisés — Fils de contact', section: '150 mm²', mat: 'CUIVRE', label: 'Fil de contact caténaire V ≥ 300 km/h', t15: 20.0, t25: 20.0 },
+      { id: '25k_reg_fc_v350', cat: 'Régularisés — Fils de contact', section: '150 mm²', mat: 'CUIVRE ALLIÉ', label: 'Fil de contact caténaire V ≥ 350 km/h et V ≥ 350 km/h STI', t15: 26.0, t25: 26.0 },
+
+      // Conducteurs Régularisés - Porteurs
+      { id: '25k_reg_p_v160', cat: 'Régularisés — Porteurs', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur caténaire 8,5/11,5kN, 10/10kN, 10/12kN et SNCF V160 STI', t15: 10.0, t25: 10.0 },
+      { id: '25k_reg_p_t85_v200', cat: 'Régularisés — Porteurs', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur caténaire type 85 et SNCF V200 STI', t15: 12.0, t25: 12.0 },
+      { id: '25k_reg_p_t98_lac', cat: 'Régularisés — Porteurs', section: '35 mm²', mat: 'BRONZE 60%', label: 'Porteur caténaire type 98 ou LAC 25TT', t15: 7.0, t25: 7.0 },
+      { id: '25k_reg_p_v300', cat: 'Régularisés — Porteurs', section: '65 mm²', mat: 'BRONZE 60%', label: 'Porteur caténaire V 300 km/h', t15: 14.0, t25: 14.0 },
+      { id: '25k_reg_p_v350', cat: 'Régularisés — Porteurs', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur caténaire V ≥ 350 km/h et V ≥ 350 km/h STI', t15: 20.0, t25: 20.0 },
+      { id: '25k_reg_p_v200_116', cat: 'Régularisés — Porteurs', section: '116 mm²', mat: 'BRONZE 72%', label: 'Porteur caténaire SNCF V200 (porteur Bz 116mm²)', t15: 12.0, t25: 12.0 }
+    ];
+
+    // =========================================================================
+    // 2. PRESETS DE CATÉNAIRES (COMPOSITION AUTOMATIQUE)
+    // =========================================================================
+    const PRESETS_1500V = [
+      { id: 'p15_lcs', code: 'LCS', desc: 'Ligne de contact simple (1×107 Cu)', items: [{ id: '1500_fc_lcs_lcd', qty: 1 }] },
+      { id: 'p15_lcd', code: 'LCD', desc: 'Ligne de contact double (2×107 Cu)', items: [{ id: '1500_fc_lcs_lcd', qty: 2 }] },
+      { id: 'p15_lcdr', code: 'LCDR', desc: 'Ligne de contact double renforcée (2×150 Cu)', items: [{ id: '1500_fc_lcdr', qty: 2 }] },
+      { id: 'p15_lacs', code: 'LACS', desc: 'Ligne aérienne contact simple (1×150 Cu)', items: [{ id: '1500_fc_lacs_lacd', qty: 1 }] },
+      { id: 'p15_lacd', code: 'LACD', desc: 'Ligne aérienne contact double (2×150 Cu)', items: [{ id: '1500_fc_lacs_lacd', qty: 2 }] },
+      { id: 'p15_cl', code: 'CL (Bronze)', desc: 'Caténaire Légère (P 65 Bz + 1 FC 107 Cu)', items: [{ id: '1500_p_cl_bz', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 1 }] },
+      { id: 'p15_cl_alu', code: 'CL (Alu-Acier)', desc: 'Caténaire Légère (P 228 Alu + 1 FC 107 Cu)', items: [{ id: '1500_p_cl_alu', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 1 }] },
+      { id: 'p15_cl_reg', code: 'CL Rég.', desc: 'Caténaire Légère Régularisée (P 65 Bz + 1 FC 107)', items: [{ id: '1500_p_cl_reg', qty: 1 }, { id: '1500_fc_cl_reg', qty: 1 }] },
+      { id: 'p15_cs', code: 'CS (Bronze)', desc: 'Caténaire Simple (P 116 Bz + 2 FC 107 Cu)', items: [{ id: '1500_p_cs_bz72', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 2 }] },
+      { id: 'p15_cs_alu', code: 'CS (Alu-Acier)', desc: 'Caténaire Simple (P 228 Alu + 2 FC 107 Cu)', items: [{ id: '1500_p_cs_alu', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 2 }] },
+      { id: 'p15_csr', code: 'CSR', desc: 'Caténaire Simple Renforcée (P 116 Bz + 2 FC 150)', items: [{ id: '1500_p_csr_bz72', qty: 1 }, { id: '1500_fc_csr', qty: 2 }] },
+      { id: 'p15_csrr_160', code: 'CSRR V160 STI', desc: 'Simple Renforcée Régularisée V160 (P 116 + 2 FC 150)', items: [{ id: '1500_p_csrr_sti', qty: 1 }, { id: '1500_fc_csrr_v160', qty: 2 }] },
+      { id: 'p15_csrr_220', code: 'CSRR V220 STI', desc: 'Simple Renforcée Régularisée V220 (P 116 + 2 FC 150)', items: [{ id: '1500_p_csrr_sti', qty: 1 }, { id: '1500_fc_csrr_v220', qty: 2 }] },
+      { id: 'p15_cn', code: 'CN (Cu/Bz)', desc: 'Caténaire Normale (P 116 Bz + PA 104 Cu + 2 FC 107)', items: [{ id: '1500_p_cn_cnr_bz72', qty: 1 }, { id: '1500_pa_cn_cu', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 2 }] },
+      { id: 'p15_cn_alu', code: 'CN (Alu-Acier)', desc: 'Caténaire Normale (P 228 Alu + PA 178 Alu + 2 FC 107)', items: [{ id: '1500_p_cn_alu', qty: 1 }, { id: '1500_pa_cn_alu', qty: 1 }, { id: '1500_fc_cn_cs_cl', qty: 2 }] },
+      { id: 'p15_cnr', code: 'CNR', desc: 'Caténaire Normale Renforcée (P 116 + PA 104 + 2 FC 150)', items: [{ id: '1500_p_cn_cnr_bz72', qty: 1 }, { id: '1500_pa_cnr_cu', qty: 1 }, { id: '1500_fc_cr_cnr', qty: 2 }] },
+      { id: 'p15_cr', code: 'CR', desc: 'Caténaire Renforcée (P 116 Bz37 + PA 143 + 2 FC 150)', items: [{ id: '1500_p_cr_bz37', qty: 1 }, { id: '1500_pa_cr_cu', qty: 1 }, { id: '1500_fc_cr_cnr', qty: 2 }] }
+    ];
+
+    const PRESETS_25000V = [
+      { id: 'p25_85_115', code: '8,5 / 11,5 kN', desc: 'Porteur 65 Bz60 + FC 107 Cu', items: [{ id: '25k_reg_p_v160', qty: 1 }, { id: '25k_reg_fc_85_v200', qty: 1 }] },
+      { id: 'p25_10_10', code: '10 / 10 kN', desc: 'Porteur 65 Bz60 + FC 107 Cu', items: [{ id: '25k_reg_p_v160', qty: 1 }, { id: '25k_reg_fc_10_v160', qty: 1 }] },
+      { id: 'p25_10_12', code: '10 / 12 kN', desc: 'Porteur 65 Bz60 + FC 107 Cu', items: [{ id: '25k_reg_p_v160', qty: 1 }, { id: '25k_reg_fc_85_v200', qty: 1 }] },
+      { id: 'p25_t85', code: 'Type 85', desc: 'Porteur 65 Bz60 (12kN) + FC 107 Cu (12kN)', items: [{ id: '25k_reg_p_t85_v200', qty: 1 }, { id: '25k_reg_fc_85_v200', qty: 1 }] },
+      { id: 'p25_t98', code: 'Type 98', desc: 'Porteur 35 Bz60 (7kN) + FC 107 Cu (10kN)', items: [{ id: '25k_reg_p_t98_lac', qty: 1 }, { id: '25k_reg_fc_10_v160', qty: 1 }] },
+      { id: 'p25_v160', code: 'SNCF V160 STI', desc: 'Porteur 65 Bz60 (10kN) + FC 107 Cu (10kN)', items: [{ id: '25k_reg_p_v160', qty: 1 }, { id: '25k_reg_fc_10_v160', qty: 1 }] },
+      { id: 'p25_v200', code: 'SNCF V200 STI', desc: 'Porteur 65 Bz60 (12kN) + FC 107 Cu (12kN)', items: [{ id: '25k_reg_p_t85_v200', qty: 1 }, { id: '25k_reg_fc_85_v200', qty: 1 }] },
+      { id: 'p25_v200_116', code: 'SNCF V200 (Bz116)', desc: 'Porteur 116 Bz72 (12kN) + FC 107 Cu (12kN)', items: [{ id: '25k_reg_p_v200_116', qty: 1 }, { id: '25k_reg_fc_85_v200', qty: 1 }] },
+      { id: 'p25_14_15', code: '14 / 15 kN', desc: 'Porteur 65 Bz60 (14kN) + FC 120 Cu (15kN)', items: [{ id: '25k_reg_p_v300', qty: 1 }, { id: '25k_reg_fc_14_15', qty: 1 }] },
+      { id: 'p25_v300', code: 'V ≥ 300 km/h', desc: 'LGV : Porteur 65 Bz60 (14kN) + FC 150 Cu (20kN)', items: [{ id: '25k_reg_p_v300', qty: 1 }, { id: '25k_reg_fc_v300', qty: 1 }] },
+      { id: 'p25_v350', code: 'V ≥ 350 km/h STI', desc: 'LGV : Porteur 116 Bz72 (20kN) + FC 150 Cu Allié (26kN)', items: [{ id: '25k_reg_p_v350', qty: 1 }, { id: '25k_reg_fc_v350', qty: 1 }] },
+      { id: 'p25_lac25tt', code: 'LAC 25TT', desc: 'Porteur 35 Bz60 (7kN) + FC 150 Cu (18kN)', items: [{ id: '25k_reg_p_t98_lac', qty: 1 }, { id: '25k_reg_fc_lac25tt', qty: 1 }] },
+      { id: 'p25_lac7_11', code: '7/11kN LAC 25TT', desc: 'Porteur 35 Bz60 (7kN) + FC 150 Cu (11kN)', items: [{ id: '25k_reg_p_t98_lac', qty: 1 }, { id: '25k_reg_fc_7_11', qty: 1 }] },
+      { id: 'p25_lcsr', code: 'LCSR', desc: 'Ligne de contact simple régularisée (FC 107 Cu)', items: [{ id: '25k_reg_fc_lcsr', qty: 1 }] },
+      { id: 'p25_nr_std', code: 'Non Rég. 10/10kN', desc: 'Porteur 65 Bz (12,3kN) + FC 107 Cu (15,5kN)', items: [{ id: '25k_nr_p_10', qty: 1 }, { id: '25k_nr_fc_10', qty: 1 }] },
+      { id: 'p25_tram', code: 'Fil Tramway', desc: 'Fil tramway 107 Cu (T=8kN +15°C → 13,3kN)', items: [{ id: '25k_nr_tram_8', qty: 1 }] }
+    ];
+
+    // =========================================================================
+    // 3. TABLEAU DES MASSIFS & NOMENCLATURE IGTE (PLAN IGTE 21405/305090)
+    // =========================================================================
+    const IGTE_RANGES = [
+      {
+        min: 0, max: 13.5, inclusiveMin: true, inclusiveMax: true,
+        rangeLabel: 'T ≤ 13,5 kN',
+        massifNormaux: '1 APns',
+        massifSureleves: '1 APi',
+        reglageNb: '1', reglagePlan: '37605',
+        haubanDiam: 'Câble', haubanNb: '1', haubanPlan: '37560 (Rep. 103 ou 105)',
+        etrierNb: '1', etrierLong: '2,00 m', etrierPlan: '39510',
+        poutrellePlan: '20280', poutrelleEch: 'HE 220B ou HE 240A',
+        semelleNb: '2', cuvetteNb: '2', tigesNb: '2'
+      },
+      {
+        min: 13.5, max: 18, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '13,5 < T ≤ 18 kN',
+        massifNormaux: '2 APns',
+        massifSureleves: '2 APi',
+        reglageNb: '1', reglagePlan: '37605',
+        haubanDiam: 'Câble', haubanNb: '1', haubanPlan: '37560 (Rep. 103 ou 105)',
+        etrierNb: '1', etrierLong: '2,00 m', etrierPlan: '39510',
+        poutrellePlan: '20280', poutrelleEch: 'HE 220B ou HE 240A',
+        semelleNb: '2', cuvetteNb: '2', tigesNb: '2'
+      },
+      {
+        min: 18, max: 26, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '18 < T ≤ 26 kN',
+        massifNormaux: '3 APns',
+        massifSureleves: '3 APi',
+        reglageNb: '1', reglagePlan: '37605',
+        haubanDiam: 'Câble', haubanNb: '1', haubanPlan: '37560 (Rep. 103 ou 105)',
+        etrierNb: '1', etrierLong: '2,00 m', etrierPlan: '39511',
+        poutrellePlan: '20281', poutrelleEch: 'HE 220B ou HE 240A',
+        semelleNb: '2', cuvetteNb: '2', tigesNb: '2'
+      },
+      {
+        min: 26, max: 30, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '26 < T ≤ 30 kN',
+        massifNormaux: '4 APns',
+        massifSureleves: '4 APi',
+        reglageNb: '1', reglagePlan: '37605',
+        haubanDiam: 'Câble', haubanNb: '1', haubanPlan: '37560 (Rep. 103 ou 105)',
+        etrierNb: '1', etrierLong: '2,00 m', etrierPlan: '39511',
+        poutrellePlan: '20281', poutrelleEch: 'HE 220B ou HE 240A',
+        semelleNb: '2', cuvetteNb: '2', tigesNb: '2'
+      },
+      {
+        min: 30, max: 35, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '30 < T ≤ 35 kN',
+        massifNormaux: '4 APns',
+        massifSureleves: '4 APi',
+        reglageNb: '2', reglagePlan: '37606',
+        haubanDiam: 'Ø 30 mm', haubanNb: '2', haubanPlan: '37530 (affectation feuille 11)',
+        etrierNb: '2', etrierLong: '2,00 m', etrierPlan: '39510',
+        poutrellePlan: '20280 ou 20283', poutrelleEch: 'HE 300B ou HE 320A',
+        semelleNb: '4', cuvetteNb: '4', tigesNb: '4'
+      },
+      {
+        min: 35, max: 50, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '35 < T ≤ 50 kN',
+        massifNormaux: '5 APns',
+        massifSureleves: '5 APi',
+        reglageNb: '1 ou 2', reglagePlan: '37605 (Nb 1) ou 37606 (Nb 2)',
+        haubanDiam: 'Câble / Ø 30 mm', haubanNb: '1 ou 2', haubanPlan: '37560 (Nb 1) ou 37530 (Nb 2, f.11)',
+        etrierNb: '1 ou 2', etrierLong: '2,00 m ou 2,30 m', etrierPlan: '39511 ou 39512',
+        poutrellePlan: '20281 ou 20280/20283', poutrelleEch: 'HE 220B/240A ou HE 300B/320A',
+        semelleNb: '2 ou 4', cuvetteNb: '2 ou 4', tigesNb: '2 ou 4'
+      },
+      {
+        min: 50, max: 60, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '50 < T ≤ 60 kN',
+        massifNormaux: '6 APns',
+        massifSureleves: '6 APi',
+        reglageNb: '1 ou 2', reglagePlan: '37605 (Nb 1) ou 37606 (Nb 2)',
+        haubanDiam: 'Câble / Ø 30 mm', haubanNb: '1 ou 2', haubanPlan: '37560 (Nb 1) ou 37530 (Nb 2, f.11)',
+        etrierNb: '1 ou 2', etrierLong: '2,30 m', etrierPlan: '39512',
+        poutrellePlan: '20282 ou 20280/20283', poutrelleEch: 'HE 260B/300A ou HE 300B/320A',
+        semelleNb: '2 ou 4', cuvetteNb: '2 ou 4', tigesNb: '2 ou 4'
+      },
+      {
+        min: 60, max: 77, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '60 < T ≤ 77 kN',
+        massifNormaux: '7 APns',
+        massifSureleves: '7 APi',
+        reglageNb: '2', reglagePlan: '37606',
+        haubanDiam: 'Ø 36 mm', haubanNb: '2', haubanPlan: '37550 (affectation feuille 11)',
+        etrierNb: '2', etrierLong: '2,30 m', etrierPlan: '39512',
+        poutrellePlan: '20283', poutrelleEch: 'HE 300B ou HE 320A',
+        semelleNb: '4', cuvetteNb: '4', tigesNb: '4'
+      },
+      {
+        min: 77, max: 96, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '77 < T ≤ 96 kN',
+        massifNormaux: '8 APns',
+        massifSureleves: '9 APi',
+        reglageNb: '2', reglagePlan: '37606',
+        haubanDiam: 'Ø 36 mm', haubanNb: '2', haubanPlan: '37550 (affectation feuille 11)',
+        etrierNb: '2', etrierLong: '2,60 m', etrierPlan: '39513',
+        poutrellePlan: '20283', poutrelleEch: 'HE 300B ou HE 320A',
+        semelleNb: '4', cuvetteNb: '4', tigesNb: '4'
+      },
+      {
+        min: 96, max: 115, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '96 < T ≤ 115 kN',
+        massifNormaux: '9 APns ou 10 APns',
+        massifSureleves: '9 APi ou 10 APi',
+        reglageNb: '2', reglagePlan: '37606',
+        haubanDiam: 'Ø 36 mm', haubanNb: '2', haubanPlan: '37550 (affectation feuille 11)',
+        etrierNb: '2', etrierLong: '2,60 m', etrierPlan: '39513',
+        poutrellePlan: '20284', poutrelleEch: 'HE 300B ou HE 320A renforcé',
+        semelleNb: '4', cuvetteNb: '4', tigesNb: '4'
+      },
+      {
+        min: 115, max: 145, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '115 < T ≤ 145 kN',
+        massifNormaux: '11 APns',
+        massifSureleves: '11 APi',
+        reglageNb: '2', reglagePlan: '37606 (2 CN Cu / 2 CNR Cu / 2 CN Al.Cu)',
+        haubanDiam: 'Ø 30 mm', haubanNb: '2', haubanPlan: '37530',
+        etrierNb: '2', etrierLong: '2,60 m', etrierPlan: '39513',
+        poutrellePlan: '20285 (Rep. 101 ou 102)', poutrelleEch: 'HE 300B jumelés ou HE 320A jumelés',
+        semelleNb: '8', cuvetteNb: '8', tigesNb: '8'
+      },
+      {
+        min: 145, max: 190, inclusiveMin: false, inclusiveMax: false,
+        rangeLabel: '145 < T < 190 kN',
+        massifNormaux: '12 APns',
+        massifSureleves: '12 APi',
+        reglageNb: '4', reglagePlan: '37606 (2 caténaires renforcées cuivre)',
+        haubanDiam: 'Ø 30 mm / Ø 36 mm', haubanNb: '4', haubanPlan: '37530 ou 37550 (cas d\'espèce)',
+        etrierNb: '4', etrierLong: '2,60 m', etrierPlan: '39513',
+        poutrellePlan: '20285 (Rep. 102)', poutrelleEch: 'HE 300B jumelés',
+        semelleNb: '16', cuvetteNb: '16', tigesNb: '8'
+      }
+    ];
+
+    // =========================================================================
+    // 3B. TABLEAU DES MASSIFS ACn (PLAN IGTE 21405/305090)
+    // =========================================================================
+    const IGTE_ACN_RANGES = [
+      {
+        min: 0, max: 24, inclusiveMin: true, inclusiveMax: true,
+        rangeLabel: 'T ≤ 24 kN',
+        massifCode: '1ACn',
+        poutrellePlan: 'IGTE 21481/220108',
+        poutrelleRepere: 'Repère 101',
+        etrierDiam: 'Ø 27 mm',
+        etrierPlan: 'IGTE 21489/239527',
+        configs: [
+          {
+            title: 'Configuration Unique (Câble)',
+            haubanDiam: 'Câble',
+            haubanNb: '1',
+            haubanPlan: 'IGTE 21487/37560 Rep. 103 ou 105',
+            haubanRepLong: '—',
+            etrierNb: '1',
+            reglageNb: '1',
+            reglagePlan: 'IGTE 21487/37605'
+          }
+        ]
+      },
+      {
+        min: 24, max: 33, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '24 < T ≤ 33 kN',
+        massifCode: '2ACn',
+        poutrellePlan: 'IGTE 21481/220108',
+        poutrelleRepere: 'Repère 102',
+        etrierDiam: 'Ø 27 mm',
+        etrierPlan: 'IGTE 21489/239527',
+        configs: [
+          {
+            title: 'Option 1 : Hauban Barre Ø 30',
+            haubanDiam: 'Ø 30 mm',
+            haubanNb: '1',
+            haubanPlan: 'IGTE 21487/37530',
+            haubanRepLong: 'voir feuille 12',
+            etrierNb: '1',
+            reglageNb: '1',
+            reglagePlan: 'IGTE 21487/37606'
+          },
+          {
+            title: 'Option 2 : Hauban Câble (×2)',
+            haubanDiam: 'Câble',
+            haubanNb: '2',
+            haubanPlan: 'IGTE 21487/37560 Rep. 103 ou 105',
+            haubanRepLong: '—',
+            etrierNb: '2',
+            reglageNb: '2',
+            reglagePlan: 'IGTE 21487/37605'
+          }
+        ]
+      },
+      {
+        min: 33, max: 40, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '33 < T ≤ 40 kN',
+        massifCode: '3ACn',
+        poutrellePlan: 'IGTE 21481/220108',
+        poutrelleRepere: 'Repère 103',
+        etrierDiam: 'Ø 27 mm',
+        etrierPlan: 'IGTE 21489/239527',
+        configs: [
+          {
+            title: 'Option 1 : Hauban Barre Ø 30',
+            haubanDiam: 'Ø 30 mm',
+            haubanNb: '1',
+            haubanPlan: 'IGTE 21487/37530',
+            haubanRepLong: 'voir feuille 12',
+            etrierNb: '1',
+            reglageNb: '1',
+            reglagePlan: 'IGTE 21487/37606'
+          },
+          {
+            title: 'Option 2 : Hauban Câble (×2)',
+            haubanDiam: 'Câble',
+            haubanNb: '2',
+            haubanPlan: 'IGTE 21487/37560 Rep. 103 ou 105',
+            haubanRepLong: '—',
+            etrierNb: '2',
+            reglageNb: '2',
+            reglagePlan: 'IGTE 21487/37605'
+          }
+        ]
+      },
+      {
+        min: 40, max: 50, inclusiveMin: false, inclusiveMax: true,
+        rangeLabel: '40 < T ≤ 50 kN',
+        massifCode: '4ACn',
+        poutrellePlan: 'IGTE 21481/220108',
+        poutrelleRepere: 'Repère 108',
+        etrierDiam: 'Ø 27 mm',
+        etrierPlan: 'IGTE 21489/239527',
+        configs: [
+          {
+            title: 'Option 1 : Hauban Barre Ø 36',
+            haubanDiam: 'Ø 36 mm',
+            haubanNb: '1',
+            haubanPlan: 'IGTE 21487/37550',
+            haubanRepLong: 'voir feuille 12',
+            etrierNb: '1',
+            reglageNb: '1',
+            reglagePlan: 'IGTE 21487/37606'
+          },
+          {
+            title: 'Option 2 : Hauban Câble (×2)',
+            haubanDiam: 'Câble',
+            haubanNb: '2',
+            haubanPlan: 'IGTE 21487/37560 Rep. 103 ou 105',
+            haubanRepLong: '—',
+            etrierNb: '2',
+            reglageNb: '2',
+            reglagePlan: 'IGTE 21487/37605'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. ÉTAT DE L'APPLICATION
+    // =========================================================================
+    let state = {
+      system: '1500V',       // synchronisé avec VERIF BPE
+      tempRef: '15',         // synchronisé avec VERIF BPE
+      sharedConductor: 'CN', // conducteur sélectionné dans VERIF BPE
+      mode: 'preset',        // 'preset' | 'custom' | 'manual'
+      massifFamily: 'AP',    // 'AP' (APns/APi) | 'ACn' (1ACn..4ACn)
+      selectedPresetId: null,
+      presetMultiplier: 1,
+      quantities: {},        // { conductorId: number }
+      manualTension: ''
+    };
+
+    // =========================================================================
+    // 5. FONCTIONS UTILITAIRES & CALCULS
+    // =========================================================================
+    function formatNum(num) {
+      return num.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+
+    function getActiveCatalog() {
+      return state.system === '1500V' ? CONDUCTORS_1500V : CONDUCTORS_25000V;
+    }
+
+    function getActivePresets() {
+      return state.system === '1500V' ? PRESETS_1500V : PRESETS_25000V;
+    }
+
+    function getConductorForce(cond) {
+      if (state.system === '25000V') return cond.t15;
+      if (state.tempRef === '25') {
+        return cond.t25 !== null ? cond.t25 : cond.t15;
+      }
+      return cond.t15;
+    }
+
+    function hasSpecific25Val(cond) {
+      return state.system === '1500V' && state.tempRef === '25' && cond.t25 !== null;
+    }
+
+    function getIGTERange(tension) {
+      if (tension <= 0) return null;
+      for (const r of IGTE_RANGES) {
+        const minOk = r.inclusiveMin ? tension >= r.min : tension > r.min;
+        const maxOk = r.inclusiveMax ? tension <= r.max : tension < r.max;
+        if (minOk && maxOk) return r;
+      }
+      return 'OUT_OF_RANGE';
+    }
+
+    function getACnRange(tension) {
+      if (tension <= 0) return null;
+      for (const r of IGTE_ACN_RANGES) {
+        const minOk = r.inclusiveMin ? tension >= r.min : tension > r.min;
+        const maxOk = r.inclusiveMax ? tension <= r.max : tension < r.max;
+        if (minOk && maxOk) return r;
+      }
+      return 'OUT_OF_RANGE';
+    }
+
+    function setMassifFamily(fam) {
+      state.massifFamily = fam;
+      renderResultAndSummary();
+    }
+
+    // =========================================================================
+    // 6. ACTIONS UTILISATEUR
+    // =========================================================================
+    function setSystem(sys) {
+      if (state.system === sys) return;
+      state.system = sys;
+      state.selectedPresetId = null;
+      state.quantities = {};
+      state.manualTension = '';
+      document.getElementById('manualTensionInput').value = '';
+      document.getElementById('conductorSearch').value = '';
+
+      renderAll();
+    }
+
+    function setTempRef(temp) {
+      state.tempRef = temp;
+      renderAll();
+    }
+
+    // Synchronisation avec les réglages communs de VERIF BPE.
+    window.addEventListener('message', function (event) {
+      if (event.source !== window.parent) return;
+      const data = event.data || {};
+      if (data.type !== 'BPE_SYNC_SETTINGS') return;
+
+      const nextSystem = Number(data.tension) === 25000 ? '25000V' : '1500V';
+      const nextTemp = Number(data.temperature) === 25 ? '25' : '15';
+      state.sharedConductor = String(data.conducteur || 'CN').toUpperCase();
+
+      if (state.system !== nextSystem) setSystem(nextSystem);
+      if (state.tempRef !== nextTemp) setTempRef(nextTemp);
+
+      // En 1 500 V, reprendre automatiquement le preset correspondant
+      // au conducteur choisi dans le bloc ② de VERIF BPE.
+      if (nextSystem === '1500V') {
+        const presetsParConducteur = { CN: 'p15_cn', CNR: 'p15_cnr', CR: 'p15_cr' };
+        const presetId = presetsParConducteur[String(data.conducteur || '').toUpperCase()];
+        if (presetId && state.selectedPresetId !== presetId) {
+          state.mode = 'preset';
+          applyPreset(presetId);
+        }
+      }
+    });
+
+    function setMode(mode) {
+      state.mode = mode;
+      const summarySec = document.getElementById('summarySection');
+      summarySec.classList.toggle('hidden', mode === 'manual');
+      renderAll();
+    }
+
+    function setPresetMultiplier(mult) {
+      state.presetMultiplier = mult;
+      [1, 2, 3].forEach(m => {
+        document.getElementById('mult' + m).classList.toggle('active', m === mult);
+      });
+      if (state.selectedPresetId) {
+        applyPreset(state.selectedPresetId);
+      } else {
+        renderPresets();
+      }
+    }
+
+    function applyPreset(presetId) {
+      state.selectedPresetId = presetId;
+      const preset = getActivePresets().find(p => p.id === presetId);
+      state.quantities = {};
+      if (preset) {
+        preset.items.forEach(item => {
+          state.quantities[item.id] = (state.quantities[item.id] || 0) + (item.qty * state.presetMultiplier);
+        });
+      }
+      renderAll();
+    }
+
+    function changeQty(condId, delta) {
+      state.selectedPresetId = null;
+      const current = state.quantities[condId] || 0;
+      const next = Math.max(0, Math.min(20, current + delta));
+      if (next === 0) {
+        delete state.quantities[condId];
+      } else {
+        state.quantities[condId] = next;
+      }
+      renderAll();
+    }
+
+    function updateManualTension(val) {
+      state.manualTension = val;
+      renderResultAndSummary();
+    }
+
+    function resetAll() {
+      state.selectedPresetId = null;
+      state.presetMultiplier = 1;
+      state.quantities = {};
+      state.manualTension = '';
+      document.getElementById('manualTensionInput').value = '';
+      document.getElementById('conductorSearch').value = '';
+      [1, 2, 3].forEach(m => {
+        document.getElementById('mult' + m).classList.toggle('active', m === 1);
+      });
+      renderAll();
+    }
+
+    function scrollToResult() {
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 7. RENDU DE L'INTERFACE
+    // =========================================================================
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid');
+      const presets = getActivePresets();
+      const catalog = getActiveCatalog();
+
+      grid.innerHTML = presets.map(p => {
+        let total = 0;
+        p.items.forEach(it => {
+          const c = catalog.find(x => x.id === it.id);
+          if (c) total += getConductorForce(c) * it.qty * state.presetMultiplier;
+        });
+        const isSel = state.selectedPresetId === p.id;
+        return `
+          <button type="button" class="preset-card ${isSel ? 'selected' : ''}" onclick="applyPreset('${p.id}')">
+            <div>
+              <div class="preset-code">${p.code}</div>
+              <div class="preset-desc">${p.desc}</div>
+            </div>
+            <span class="preset-tag mono">${formatNum(total)} kN ${state.presetMultiplier > 1 ? '(×' + state.presetMultiplier + ')' : ''}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderConductors() {
+      const container = document.getElementById('conductorsContainer');
+      const query = document.getElementById('conductorSearch').value.trim().toLowerCase();
+      const catalog = getActiveCatalog();
+
+      const filtered = catalog.filter(c => {
+        if (!query) return true;
+        return (
+          c.label.toLowerCase().includes(query) ||
+          c.section.toLowerCase().includes(query) ||
+          c.mat.toLowerCase().includes(query) ||
+          c.cat.toLowerCase().includes(query)
+        );
+      });
+
+      // Group by category
+      const groups = {};
+      filtered.forEach(c => {
+        if (!groups[c.cat]) groups[c.cat] = [];
+        groups[c.cat].push(c);
+      });
+
+      const groupKeys = Object.keys(groups);
+      if (groupKeys.length === 0) {
+        container.innerHTML = `<div class="empty-state">Aucun conducteur trouvé pour « ${query} ».</div>`;
+        return;
+      }
+
+      container.innerHTML = groupKeys.map(catName => {
+        const rows = groups[catName].map(c => {
+          const qty = state.quantities[c.id] || 0;
+          const force = getConductorForce(c);
+          const fallbackNote = (state.system === '1500V' && state.tempRef === '25' && c.t25 === null)
+            ? `<span class="badge-na" title="Valeur +25°C non renseignée au tableau, valeur +15°C utilisée">Val. +15°C</span>`
+            : '';
+
+          return `
+            <div class="cond-item ${qty > 0 ? 'has-qty' : ''}">
+              <div class="cond-info">
+                <div class="cond-name">${c.label}</div>
+                <div class="cond-meta">
+                  <span class="badge-spec">${c.section}</span>
+                  <span class="badge-spec">${c.mat}</span>
+                  <span class="badge-force mono">${formatNum(force)} kN</span>
+                  ${fallbackNote}
+                </div>
+              </div>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" onclick="changeQty('${c.id}', -1)" ${qty === 0 ? 'disabled' : ''} aria-label="Retirer">−</button>
+                <span class="qty-val mono">${qty}</span>
+                <button type="button" class="qty-btn plus" onclick="changeQty('${c.id}', 1)" aria-label="Ajouter">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="cat-group">
+            <div class="cat-group-title">${catName}</div>
+            <div class="cond-list">${rows}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResultAndSummary() {
+      const catalog = getActiveCatalog();
+      let totalTension = 0;
+      let totalConductorsCount = 0;
+      const activeItems = [];
+
+      if (state.mode === 'manual') {
+        const parsed = parseFloat(String(state.manualTension).replace(',', '.'));
+        totalTension = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      } else {
+        Object.keys(state.quantities).forEach(id => {
+          const qty = state.quantities[id];
+          if (qty > 0) {
+            const cond = catalog.find(c => c.id === id);
+            if (cond) {
+              const unitF = getConductorForce(cond);
+              const subF = unitF * qty;
+              totalTension += subF;
+              totalConductorsCount += qty;
+              activeItems.push({ cond, qty, unitF, subF });
+            }
+          }
+        });
+      }
+
+      // Arrondi propre à 2 décimales pour éviter les artefacts flottants JS (ex: 33.900000000000006)
+      totalTension = Math.round(totalTension * 100) / 100;
+
+      // Mise à jour du récapitulatif des conducteurs
+      const summaryContent = document.getElementById('summaryContent');
+      const itemCountBadge = document.getElementById('itemCountBadge');
+      itemCountBadge.textContent = `${totalConductorsCount} conducteur${totalConductorsCount > 1 ? 's' : ''}`;
+
+      if (activeItems.length === 0) {
+        summaryContent.innerHTML = `<div class="empty-state" style="padding: 12px;">Aucun conducteur actif.</div>`;
+      } else {
+        summaryContent.innerHTML = `<div class="summary-list">` + activeItems.map(item => `
+          <div class="summary-row">
+            <div class="summary-row-left">
+              <div class="summary-row-title">${item.qty}× ${item.cond.label}</div>
+              <div class="summary-row-sub">${item.cond.section} • ${item.cond.mat} • Unitaire : ${formatNum(item.unitF)} kN</div>
+            </div>
+            <div class="summary-row-right">
+              <span class="summary-force mono">${formatNum(item.subF)} kN</span>
+              <button type="button" class="btn-remove-item" onclick="changeQty('${item.cond.id}', -${item.qty})" title="Supprimer">✕</button>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      }
+
+      // Affichage de la tension totale
+      document.getElementById('totalTensionDisplay').innerHTML = `${formatNum(totalTension)} <span>kN</span>`;
+      document.getElementById('footerTension').textContent = `${formatNum(totalTension)} kN`;
+
+      const rangePill = document.getElementById('tensionRangePill');
+      const resultBody = document.getElementById('resultBody');
+      const footerMassif = document.getElementById('footerMassif');
+
+      if (totalTension <= 0) {
+        rangePill.textContent = 'Plage : —';
+        footerMassif.textContent = 'Massif : —';
+        resultBody.innerHTML = `
+          <div class="empty-state">
+            Sélectionnez une caténaire ou ajoutez des conducteurs pour afficher le massif d'ancrage et la nomenclature IGTE.
+          </div>
+        `;
+        return;
+      }
+
+      const igteAP = getIGTERange(totalTension);
+      const igteACn = getACnRange(totalTension);
+
+      const apSummary = igteAP === 'OUT_OF_RANGE' ? 'Hors abaque' : `${igteAP.massifNormaux} / ${igteAP.massifSureleves}`;
+      const acnSummary = igteACn === 'OUT_OF_RANGE' ? '> 50 kN' : igteACn.massifCode;
+
+      footerMassif.textContent = state.massifFamily === 'ACn'
+        ? `Massif ACn : ${acnSummary}`
+        : `Massif AP : ${apSummary}`;
+
+      const familySwitcherHtml = `
+        <div class="family-switch" role="tablist" aria-label="Famille de massif d'ancrage">
+          <button type="button" class="fam-btn ${state.massifFamily === 'AP' ? 'active' : ''}" onclick="setMassifFamily('AP')">
+            Massifs AP (${apSummary})
+          </button>
+          <button type="button" class="fam-btn ${state.massifFamily === 'ACn' ? 'active' : ''}" onclick="setMassifFamily('ACn')">
+            Massifs ACn (${acnSummary})
+          </button>
+        </div>
+      `;
+
+      // AFFICHAGE FAMILLE ACn
+      if (state.massifFamily === 'ACn') {
+        if (igteACn === 'OUT_OF_RANGE') {
+          rangePill.textContent = 'Plage ACn : T > 50 kN';
+          resultBody.innerHTML = `
+            ${familySwitcherHtml}
+            <div class="alert-banner" style="flex-direction: column; align-items: stretch;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <div>
+                  Effort total (${formatNum(totalTension)} kN) supérieur à 50 kN : les massifs <strong>ACn</strong> s'arrêtent à <strong>4ACn (T ≤ 50 kN)</strong>. Veuillez basculer sur les massifs <strong>APns / APi</strong>.
+                </div>
+              </div>
+              <button type="button" class="btn-switch-ap" onclick="setMassifFamily('AP')">
+                Basculer vers Massifs AP (APns / APi) →
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        rangePill.textContent = `Plage ACn : ${igteACn.rangeLabel}`;
+
+        const variantsHtml = igteACn.configs.map(cfg => `
+          <div class="variant-card">
+            <div class="variant-header">
+              <span class="variant-badge">${cfg.title}</span>
+            </div>
+            <div class="variant-row">
+              <span class="variant-lbl">Hauban (Ø / Nb)</span>
+              <span class="variant-val">${cfg.haubanDiam} • Nb : ${cfg.haubanNb}</span>
+            </div>
+            <div class="variant-row">
+              <span class="variant-lbl">Plan Hauban</span>
+              <span class="variant-val mono">${cfg.haubanPlan}</span>
+            </div>
+            <div class="variant-row">
+              <span class="variant-lbl">Repère & Long.</span>
+              <span class="variant-val">${cfg.haubanRepLong}</span>
+            </div>
+            <div class="variant-row">
+              <span class="variant-lbl">Étrier (${igteACn.etrierDiam})</span>
+              <span class="variant-val">Nb : ${cfg.etrierNb} • <span class="mono">${igteACn.etrierPlan}</span></span>
+            </div>
+            <div class="variant-row">
+              <span class="variant-lbl">Pièce de réglage</span>
+              <span class="variant-val">Nb : ${cfg.reglageNb} • <span class="mono">${cfg.reglagePlan}</span></span>
+            </div>
+          </div>
+        `).join('');
+
+        resultBody.innerHTML = `
+          ${familySwitcherHtml}
+
+          <div class="massif-grid">
+            <div class="massif-box acn">
+              <div class="massif-type-lbl">Massif d'Ancrage ACn</div>
+              <div class="massif-code mono">${igteACn.massifCode}</div>
+              <div class="massif-plan">Plan IGTE 21405/305090 • Poutrelle <strong class="mono">${igteACn.poutrellePlan} (${igteACn.poutrelleRepere})</strong></div>
+            </div>
+          </div>
+
+          <div class="nomenclature-title">
+            <span>Nomenclature Armement ACn</span>
+            <span class="mono">${igteACn.poutrellePlan}</span>
+          </div>
+
+          <div class="nom-item" style="margin-bottom: 10px;">
+            <div class="nom-head">
+              <span class="nom-name">Poutrelle d'ancrage</span>
+              <span class="nom-ref mono">${igteACn.poutrellePlan}</span>
+            </div>
+            <div class="nom-val">${igteACn.poutrelleRepere}</div>
+          </div>
+
+          <div class="acn-variants ${igteACn.configs.length > 1 ? 'two-cols' : ''}">
+            ${variantsHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // AFFICHAGE FAMILLE AP (APns / APi)
+      const igte = igteAP;
+
+      if (igte === 'OUT_OF_RANGE') {
+        rangePill.textContent = 'Hors abaque (≥ 190 kN)';
+        footerMassif.textContent = 'Étude spécifique requise';
+        resultBody.innerHTML = `
+          ${familySwitcherHtml}
+          <div class="alert-banner">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div>
+              Effort total (${formatNum(totalTension)} kN) supérieur ou égal à 190 kN : dépasse les limites du tableau IGTE standard. Détermination par étude / cas d'espèce requise.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      rangePill.textContent = `Plage AP : ${igte.rangeLabel}`;
+
+      resultBody.innerHTML = `
+        ${familySwitcherHtml}
+
+        <!-- MASSIFS PRINCIPAUX -->
+        <div class="massif-grid">
+          <div class="massif-box normaux">
+            <div class="massif-type-lbl">Ancrages Normaux</div>
+            <div class="massif-code mono">${igte.massifNormaux}</div>
+            <div class="massif-plan">Plan IGTE 21405/305090</div>
+          </div>
+          <div class="massif-box sureleves">
+            <div class="massif-type-lbl">Ancrages Surélevés</div>
+            <div class="massif-code mono">${igte.massifSureleves}</div>
+            <div class="massif-plan">Plan IGTE 21405/305090</div>
+          </div>
+        </div>
+
+        <!-- NOMENCLATURE IGTE -->
+        <div class="nomenclature-title">
+          <span>Nomenclature Armement & Ancrage</span>
+          <span class="mono">IGTE 21405/305090</span>
+        </div>
+
+        <div class="nom-grid">
+          <!-- Pièce de réglage -->
+          <div class="nom-item">
+            <div class="nom-head">
+              <span class="nom-name">Pièce de réglage</span>
+              <span class="nom-ref mono">IGTE 21487/...</span>
+            </div>
+            <div class="nom-val">Nb : ${igte.reglageNb} • Plan ${igte.reglagePlan}</div>
+          </div>
+
+          <!-- Hauban d'ancrage -->
+          <div class="nom-item">
+            <div class="nom-head">
+              <span class="nom-name">Hauban d'ancrage</span>
+              <span class="nom-ref mono">IGTE 21487/...</span>
+            </div>
+            <div class="nom-val">${igte.haubanDiam} • Nb : ${igte.haubanNb}</div>
+            <div class="nom-sub">Plan ${igte.haubanPlan}</div>
+          </div>
+
+          <!-- Étrier -->
+          <div class="nom-item">
+            <div class="nom-head">
+              <span class="nom-name">Étrier</span>
+              <span class="nom-ref mono">IGTE 21489/...</span>
+            </div>
+            <div class="nom-val">Nb : ${igte.etrierNb} • Long. ${igte.etrierLong}</div>
+            <div class="nom-sub">Repère / Plan : ${igte.etrierPlan}</div>
+          </div>
+
+          <!-- Poutrelle d'ancrage -->
+          <div class="nom-item">
+            <div class="nom-head">
+              <span class="nom-name">Poutrelle d'ancrage</span>
+              <span class="nom-ref mono">IGTE 21481/...</span>
+            </div>
+            <div class="nom-val">${igte.poutrelleEch}</div>
+            <div class="nom-sub">Repère / Plan : ${igte.poutrellePlan}</div>
+          </div>
+        </div>
+
+        <!-- Semelle, Cuvette, Tiges filetées -->
+        <div class="hardware-strip">
+          <div class="hw-box">
+            <div class="hw-num mono">${igte.semelleNb}</div>
+            <div class="hw-lbl">Semelle d'appui</div>
+            <div class="hw-plan mono">IGTE 21487/37620</div>
+          </div>
+          <div class="hw-box">
+            <div class="hw-num mono">${igte.cuvetteNb}</div>
+            <div class="hw-lbl">Cuvette</div>
+            <div class="hw-plan mono">IGTE 21487/37623</div>
+          </div>
+          <div class="hw-box">
+            <div class="hw-num mono">${igte.tigesNb}</div>
+            <div class="hw-lbl">Tiges filetées</div>
+            <div class="hw-plan mono">Ancrage</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getBPEAncragePayload() {
+      const catalog = getActiveCatalog();
+      let totalTension = 0;
+      const conducteurs = [];
+      if (state.mode === 'manual') {
+        const parsed = parseFloat(String(state.manualTension).replace(',', '.'));
+        totalTension = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      } else {
+        Object.entries(state.quantities).forEach(([id, qty]) => {
+          const cond = catalog.find(item => item.id === id);
+          if (cond && qty > 0) {
+            const forceUnitaire = getConductorForce(cond);
+            totalTension += forceUnitaire * qty;
+            conducteurs.push({ id: cond.id, designation: cond.label, section: cond.section, matiere: cond.mat, quantite: qty, tension_unitaire_kn: forceUnitaire, tension_totale_kn: forceUnitaire * qty });
+          }
+        });
+      }
+      totalTension = Math.round(totalTension * 100) / 100;
+      if (!(totalTension > 0)) throw new Error('Aucune tension calculée à enregistrer.');
+
+      const ap = getIGTERange(totalTension);
+      const acn = getACnRange(totalTension);
+      const apTexte = ap === 'OUT_OF_RANGE' ? 'Hors abaque AP' : ap ? `${ap.massifNormaux} / ${ap.massifSureleves}` : 'Non déterminé';
+      const acnTexte = acn === 'OUT_OF_RANGE' ? 'Hors abaque ACn' : acn ? acn.massifCode : 'Non déterminé';
+      const massif = state.massifFamily === 'ACn' ? acnTexte : apTexte;
+      const preset = getActivePresets().find(item => item.id === state.selectedPresetId);
+      const typeCatenaire = preset ? preset.code : (state.mode === 'manual' ? 'Tension libre' : 'Conducteurs personnalisés');
+
+      return {
+        systeme_electrique: state.system,
+        temperature_ref: Number(state.tempRef),
+        type_catenaire: typeCatenaire,
+        conducteur: state.sharedConductor || null,
+        tension_totale_kn: totalTension,
+        massif_retenu: `${state.massifFamily} : ${massif}`,
+        resultats: {
+          famille_massif: state.massifFamily,
+          plage_ap: ap === 'OUT_OF_RANGE' ? 'Hors abaque' : ap?.rangeLabel || null,
+          massif_ap_normaux: ap && ap !== 'OUT_OF_RANGE' ? ap.massifNormaux : null,
+          massif_ap_sureleves: ap && ap !== 'OUT_OF_RANGE' ? ap.massifSureleves : null,
+          plage_acn: acn === 'OUT_OF_RANGE' ? 'Hors abaque' : acn?.rangeLabel || null,
+          massif_acn: acn && acn !== 'OUT_OF_RANGE' ? acn.massifCode : null,
+          massif_retenu: massif
+        },
+        details: {
+          mode: state.mode,
+          preset_id: state.selectedPresetId,
+          preset_code: preset?.code || null,
+          multiplicateur_preset: state.presetMultiplier,
+          quantites: state.quantities,
+          tension_manuelle_kn: state.mode === 'manual' ? state.manualTension : null,
+          conducteurs: conducteurs
+        }
+      };
+    }
+
+    function saveAncrage() {
+      const button = document.querySelector('.sticky-footer .sf-btn');
+      try {
+        const payload = getBPEAncragePayload();
+        window.parent.postMessage({ type: 'BPE_SAVE_ANCRAGE', payload }, '*');
+        if (button) button.disabled = true;
+      } catch (e) {
+        const status = document.getElementById('bpe-save-status');
+        if (status) status.textContent = e.message;
+        else alert(e.message);
+      }
+    }
+    window.saveAncrage = saveAncrage;
+
+    window.addEventListener('message', function (event) {
+      if (event.source !== window.parent || event.data?.type !== 'BPE_SAVE_RESULT') return;
+      const status = document.getElementById('bpe-save-status');
+      if (status) status.textContent = event.data.message || '';
+      const button = document.getElementById('btn-save-ancrage');
+      if (button) button.disabled = false;
+    });
+
+    function renderAll() {
+      renderPresets();
+      renderConductors();
+      renderResultAndSummary();
+    }
+
+    // Initialisation au chargement
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'BPE_ANCRAGE_READY' }, '*');
+      }
+    });
+  </script>
+</body>
+</html>
