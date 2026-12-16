@@ -93,7 +93,29 @@ details.card .contenu{padding:0 12px 12px}
 </head>
 <body>
 
-<div id="auth-overlay" style="display:flex;position:fixed;inset:0;background:#18131dcc;z-index:10000;align-items:center;justify-content:center;padding:16px;">
+<div id="bpe-chargement" style="
+  position:fixed;
+  inset:0;
+  z-index:20000;
+  background:#18131d;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-family:Arial,sans-serif;
+">
+  <div style="font-size:42px;animation:bpe-sablier 1.2s infinite;">⌛</div>
+  <p style="margin-top:18px;">Vérification des autorisations...</p>
+  <style>
+    @keyframes bpe-sablier {
+      0%,100% { transform:rotate(0deg); }
+      50% { transform:rotate(180deg); }
+    }
+  </style>
+</div>
+
+<div id="auth-overlay" style="display:none;position:fixed;inset:0;background:#18131dcc;z-index:10000;align-items:center;justify-content:center;padding:16px;">
   <div style="background:white;border-radius:18px;padding:24px;width:100%;max-width:380px;color:#222;">
     <h2 style="margin-top:0;text-align:center;">VERIF BPE</h2>
     <p id="auth-subtitle" style="text-align:center;">Connexion à votre compte</p>
@@ -497,6 +519,7 @@ window.chargerDonneesBPE = async function () {
     message.textContent = texte;
   }
 
+
 async function afficherApplication() {
   try {
     afficherErreur("Chargement des données VERIF BPE...");
@@ -505,32 +528,46 @@ async function afficherApplication() {
 
     afficherErreur("");
     overlay.style.display = "none";
+    $("bpe-chargement").style.display = "none";
 
   } catch (e) {
+    $("bpe-chargement").style.display = "none";
     afficherErreur("Erreur de chargement des données : " + e.message);
     overlay.style.display = "flex";
   }
 }
 
-  async function verifier() {
-    try {
-      afficherErreur("");
-      const resultat = await AdminAuth.verifierAcces();
+async function verifier() {
+  try {
+    afficherErreur("");
 
-      if (resultat.autorise) {
-        afficherApplication();
-      } else if (resultat.connecte) {
-        afficherAttente("Compte connecté. Accès VERIF BPE en attente d'autorisation.");
-      } else {
-        formLogin.style.display = "block";
-        formSignup.style.display = "none";
-        attente.style.display = "none";
-        overlay.style.display = "flex";
-      }
-    } catch (e) {
-      afficherErreur(e.message);
+    const resultat = await AdminAuth.verifierAcces();
+
+    if (resultat.autorise) {
+      await afficherApplication();
+
+    } else if (resultat.connecte) {
+      $("bpe-chargement").style.display = "none";
+      afficherAttente("Compte connecté. Accès VERIF BPE en attente d'autorisation.");
+      overlay.style.display = "flex";
+
+    } else {
+      $("bpe-chargement").style.display = "none";
+      formLogin.style.display = "block";
+      formSignup.style.display = "none";
+      attente.style.display = "none";
+      overlay.style.display = "flex";
     }
+
+  } catch (e) {
+    $("bpe-chargement").style.display = "none";
+    afficherErreur(e.message);
+    overlay.style.display = "flex";
   }
+}
+
+
+
 
   $("go-signup").addEventListener("click", function (e) {
     e.preventDefault();
