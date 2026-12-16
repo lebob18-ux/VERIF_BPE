@@ -187,12 +187,44 @@ details.card .contenu{padding:0 12px 12px}
 <details class="card">
 <summary>② TYPE DE CATENAIRE</summary>
 <div class="contenu">
+
+
+<script>
+window.BPE_SYSTEME_ELECTRIQUE = {
+  tension: 1500,
+  temperature: 15
+};
+</script>
+
+<div class="row" style="align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+
+  <label for="bpe-tension" style="margin:0;">Système électrique</label>
+
+  <select id="bpe-tension"
+    style="width:auto;min-width:100px;"
+    >
+    <option value="1500" selected>1 500 V</option>
+    <option value="25000">25 kV</option>
+  </select>
+
+  <div id="bpe-temperature-zone" style="display:flex;align-items:center;gap:6px;">
+    <label for="bpe-temperature" style="margin:0;">T°</label>
+    <select id="bpe-temperature" style="width:72px;">
+      <option value="15" selected>+15</option>
+      <option value="25">+25</option>
+    </select>
+    <span>°C</span>
+  </div>
+
+</div>
+
 <label>Conducteur</label>
 <div class="seg" id="cd">
-<button data-v="CN" class="on">CN</button>
-<button data-v="CNR">CNR</button>
-<button data-v="CR">CR</button>
+  <button data-v="CN" class="on">CN</button>
+  <button data-v="CNR">CNR</button>
+  <button data-v="CR">CR</button>
 </div>
+
 
 <label>Type de support</label>
 <div class="seg" id="ts">
@@ -256,6 +288,26 @@ details.card .contenu{padding:0 12px 12px}
 
 
 <details class="card">
+<summary>④ CALCUL DES MASSIFS D'ANCRAGE</summary>
+<div class="contenu" style="padding:0;overflow:hidden;">
+  <iframe
+    id="bpe-ancrage-frame"
+    src="calculateur_ANCRAGE_VERIF_BPE.html"
+    title="Calcul des massifs d'ancrage"
+    loading="lazy"
+    style="display:block;width:100%;height:1800px;border:0;border-radius:10px;background:#0b1220;">
+  </iframe>
+  <div id="bpe-ancrage-historique" style="padding:12px;background:#f4f5f7;color:#14213d;border-top:1px solid #d5d9e0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <b>Calculs d'ancrage enregistrés</b>
+      <button id="bpe-ancrage-actualiser" type="button" style="padding:7px 10px;">Actualiser</button>
+    </div>
+    <div id="bpe-ancrage-liste" style="font-size:13px;">Chargement de l'historique...</div>
+  </div>
+</div>
+</details>
+
+<details class="card">
 <summary>Résultats des calculs</summary>
 <div class="contenu">
 <div class="card r" id="out3" data-t="Fouille · blindage · LTV"></div>
@@ -269,6 +321,28 @@ details.card .contenu{padding:0 12px 12px}
 <script>
 var T=[];
 var st={mt:'Compression',ts:'Console',cs:'Alignement',cd:'CN',zn:'N',vt:'n'};
+
+
+function actualiserSystemeElectrique() {
+  const tension = Number($('bpe-tension').value);
+  const zoneTemperature = $('bpe-temperature-zone');
+  if (tension === 25000) {
+    $('bpe-temperature').value = '15';
+    zoneTemperature.style.display = 'none';
+  } else {
+    zoneTemperature.style.display = 'flex';
+  }
+  window.BPE_SYSTEME_ELECTRIQUE = {
+    tension: tension,
+    temperature: tension === 25000 ? 15 : Number($('bpe-temperature').value)
+  };
+  if (typeof synchroniserAncrage === 'function') synchroniserAncrage();
+}
+
+$('bpe-tension').addEventListener('change', actualiserSystemeElectrique);
+$('bpe-temperature').addEventListener('change', actualiserSystemeElectrique);
+actualiserSystemeElectrique();
+
 function $(id){return document.getElementById(id)}
 function num(id){var v=$(id).value.replace(',','.');return v===''?NaN:parseFloat(v)}
 function f2(x){return x.toFixed(2).replace('.',',')}
@@ -418,6 +492,7 @@ function render(){
     st[id]=b.getAttribute('data-v');
     Array.prototype.forEach.call($(id).children,function(x){x.classList.toggle('on',x===b)});
     render();
+    if (id === 'cd' && typeof synchroniserAncrage === 'function') synchroniserAncrage();
   });
 });
 ['i','R','d','H','f'].forEach(function(id){$(id).addEventListener('input',render)});
@@ -493,6 +568,65 @@ window.chargerDonneesBPE = async function () {
 };
 </script>
 
+<script>
+(function () {
+  const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const liste = document.getElementById('bpe-ancrage-liste');
+
+  window.chargerHistoriqueAncrage = async function () {
+    if (!liste) return;
+    liste.textContent = "Chargement de l'historique...";
+    try {
+      const sb = AdminAuth.obtenirClient();
+      const { data, error } = await sb.from('bpe_calculs_ancrage')
+        .select('id,user_id,created_at,systeme_electrique,temperature_ref,type_catenaire,conducteur,tension_totale_kn,massif_retenu')
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      if (!data || !data.length) {
+        liste.textContent = 'Aucun calcul enregistré pour le moment.';
+        return;
+      }
+      liste.innerHTML = data.map(row => {
+        const date = new Date(row.created_at).toLocaleString('fr-FR');
+        const systeme = row.systeme_electrique === '25000V' ? '25 kV' : '1 500 V';
+        const temp = systeme === '25 kV' ? '' : ` · +${html(row.temperature_ref)} °C`;
+        const utilisateur = ` · utilisateur ${html(String(row.user_id || '').slice(0,8))}`;
+        return `<div style="background:white;border:1px solid #d5d9e0;border-radius:8px;padding:9px;margin:7px 0;">
+          <div style="font-weight:bold;">${html(row.massif_retenu || 'Massif non déterminé')} · ${html(Number(row.tension_totale_kn || 0).toLocaleString('fr-FR'))} kN</div>
+          <div>${html(systeme)}${temp} · ${html(row.type_catenaire || 'Type non précisé')} · ${html(row.conducteur || 'Conducteur non précisé')}</div>
+          <div style="color:#667085;font-size:11px;">${html(date)}${utilisateur}</div>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      liste.textContent = "Impossible de charger l'historique : " + e.message;
+    }
+  };
+
+  window.enregistrerCalculAncrage = async function (payload) {
+    const sb = AdminAuth.obtenirClient();
+    const { data: authData, error: authError } = await sb.auth.getUser();
+    if (authError) throw authError;
+    if (!authData || !authData.user) throw new Error('Aucun utilisateur connecté.');
+    const row = {
+      user_id: authData.user.id,
+      systeme_electrique: payload.systeme_electrique,
+      temperature_ref: payload.temperature_ref,
+      type_catenaire: payload.type_catenaire,
+      conducteur: payload.conducteur,
+      tension_totale_kn: payload.tension_totale_kn,
+      massif_retenu: payload.massif_retenu,
+      resultats: payload.resultats || {},
+      details: payload.details || {}
+    };
+    const { data, error } = await sb.from('bpe_calculs_ancrage').insert(row).select('id').single();
+    if (error) throw error;
+    await window.chargerHistoriqueAncrage();
+    return data;
+  };
+
+  document.getElementById('bpe-ancrage-actualiser')?.addEventListener('click', window.chargerHistoriqueAncrage);
+})();
 </script>
 
 <script>
@@ -525,6 +659,7 @@ async function afficherApplication() {
     afficherErreur("Chargement des données VERIF BPE...");
 
     await window.chargerDonneesBPE();
+    if (window.chargerHistoriqueAncrage) await window.chargerHistoriqueAncrage();
 
     afficherErreur("");
     overlay.style.display = "none";
@@ -1025,6 +1160,46 @@ function calculer() {
 })();
 </script>
 
+
+<script>
+(function () {
+  const iframe = document.getElementById('bpe-ancrage-frame');
+  if (!iframe) return;
+
+  window.synchroniserAncrage = function () {
+    const systeme = window.BPE_SYSTEME_ELECTRIQUE || { tension: 1500, temperature: 15 };
+    const conducteur = (window.st && window.st.cd) ? window.st.cd : 'CN';
+
+    iframe.contentWindow?.postMessage({
+      type: 'BPE_SYNC_SETTINGS',
+      tension: Number(systeme.tension) || 1500,
+      temperature: Number(systeme.temperature) || 15,
+      conducteur: conducteur
+    }, '*');
+  };
+
+  iframe.addEventListener('load', window.synchroniserAncrage);
+
+  window.addEventListener('message', async function (event) {
+    if (event.source !== iframe.contentWindow) return;
+    if (event.data?.type === 'BPE_ANCRAGE_READY') {
+      window.synchroniserAncrage();
+      return;
+    }
+    if (event.data?.type === 'BPE_SAVE_ANCRAGE') {
+      try {
+        await window.enregistrerCalculAncrage(event.data.payload || {});
+        iframe.contentWindow.postMessage({ type: 'BPE_SAVE_RESULT', ok: true, message: 'Calcul enregistré dans Supabase.' }, '*');
+      } catch (e) {
+        iframe.contentWindow.postMessage({ type: 'BPE_SAVE_RESULT', ok: false, message: e.message || "Erreur lors de l'enregistrement." }, '*');
+      }
+    }
+  });
+
+  // Envoi initial, puis nouvel envoi lorsque le calculateur enfant est prêt.
+  window.synchroniserAncrage();
+})();
+</script>
 
 </body>
 </html>
