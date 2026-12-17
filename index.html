@@ -89,7 +89,7 @@ details.card .contenu{padding:0 12px 12px}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./admin-auth.js"></script>
+<script src="https://owtqtwktvrkblvzzpezz.supabase.co/storage/v1/object/public/moteurs/admin-auth.js"></script>
 </head>
 <body>
 
@@ -152,27 +152,9 @@ details.card .contenu{padding:0 12px 12px}
   </div>
 </div>
 
-<div id="pdf-report-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" style="display:none;position:fixed;inset:0;z-index:20000;background:#0f172acc;align-items:center;justify-content:center;padding:18px;">
-  <form id="pdf-report-form" style="background:white;color:#172033;width:min(100%,440px);padding:24px;border-radius:16px;box-shadow:0 20px 60px #0005;">
-    <h2 id="pdf-modal-title" style="margin:0 0 8px;font-size:21px;">Identification du rapport</h2>
-    <p style="margin:0 0 18px;color:#526078;font-size:14px;">Renseigne le chantier et le numéro du support avant de générer le PDF.</p>
-    <label for="pdf-chantier" style="display:block;font-weight:700;margin:12px 0 5px;">CHANTIER *</label>
-    <input id="pdf-chantier" required maxlength="100" placeholder="Nom du chantier" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;color:#172033;background:white;">
-    <label for="pdf-support" style="display:block;font-weight:700;margin:14px 0 5px;">N° SUPPORT *</label>
-    <input id="pdf-support" required maxlength="60" placeholder="Numéro du support" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;color:#172033;background:white;">
-    <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:22px;">
-      <button type="button" id="pdf-cancel" style="padding:10px 15px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#172033;font-weight:600;">Annuler</button>
-      <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#1f3864;color:white;font-weight:700;">Générer le PDF</button>
-    </div>
-  </form>
-</div>
-
 <main>
 <h1>Calculateur caténaire</h1>
-<p class="sub">Fouille, console / chaise et antibalançant · VERIF BPE</p>
-<div style="display:flex;justify-content:flex-end;margin:12px 0 18px;">
-  <button type="button" id="btn-export-pdf" style="background:#1f3864;color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;">Exporter le rapport PDF</button>
-</div>
+<p class="sub">Fouille, console / chaise et antibalançant · 1500 V</p>
 
 <details class="card">
 <summary>① CARNET DE MONTAGE</summary>
@@ -863,111 +845,6 @@ async function verifier() {
 <script>
 (function () {
   "use strict";
-  const modal = document.getElementById('pdf-report-modal');
-  const form = document.getElementById('pdf-report-form');
-  const iframe = document.getElementById('bpe-ancrage-frame');
-  let pendingReportWindow = null;
-  let pendingReportMeta = null;
-  const $id = id => document.getElementById(id);
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-  function openModal() { modal.style.display = 'flex'; $id('pdf-chantier').focus(); }
-  function closeModal() { modal.style.display = 'none'; }
-  $id('btn-export-pdf').addEventListener('click', openModal);
-  $id('pdf-cancel').addEventListener('click', closeModal);
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
-  function field(label, id) {
-    const el = $id(id);
-    if (!el) return {label, value:'—'};
-    if (el.type === 'checkbox') return {label, value:el.checked ? 'Oui' : 'Non'};
-    return {label, value:el.value.trim() || '—'};
-  }
-  function selected(groupId, label) {
-    const active = document.querySelector('#' + groupId + ' button.on');
-    return {label, value:active ? active.textContent.trim() : '—'};
-  }
-  function fieldsTable(rows) {
-    return '<table><tbody>' + rows.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(r.value)}</td></tr>`).join('') + '</tbody></table>';
-  }
-  function makeReport(meta, childData) {
-    const type = ($id('ty')?.value || '').trim();
-    const includeCh4 = /APi|APns/i.test(type);
-    const chart = $id('massifs-chart');
-    const chartHtml = chart && chart.innerHTML.trim() ? `<div class="chart">${chart.outerHTML}</div>` : '';
-    const ch1 = [field('Implantation i (m)','i'),field('Désaxement f (mm)','f'),field('Dévers d (mm)','d'),field('Hauteur Hfc (m)','H'),field('Rayon R (m)','R'),field('Type de fouille','ty'),field('A (m)','fa'),field('B (m)','fb'),field('H fouille (m)','fh'),field('Échantillon','ea'),field('Arasement (cm)','ar'),field('TES.D','tes'),field('Moment parallèle M // (daN.m)','massifs-f-par'),field('Moment perpendiculaire M ⟂ (daN.m)','massifs-f-perp')];
-    const ch2 = [field('Système électrique','bpe-tension'),field('Température de référence (°C)','bpe-temperature'),selected('cd','Conducteur'),selected('ts','Type de support'),selected('mt','Montage'),selected('cs','Cas'),selected('zn','Environnement'),selected('vt','Vent')];
-    const resultBlocks = [
-      ['Fouille · blindage · LTV', $id('out3')?.innerText || 'Aucun résultat disponible.'],
-      ['Console / chaise', $id('out')?.innerText || 'Aucun résultat disponible.'],
-      ['Antibalançant', $id('out2')?.innerText || 'Aucun résultat disponible.']
-    ];
-    const resultHtml = resultBlocks.map(([title, body]) => `<div class="result-block"><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`).join('');
-    const massifsText = $id('massifs-result')?.innerText || 'Aucune affectation calculée.';
-    const massifsStats = $id('massifs-stats')?.innerText || '';
-    const massifsNote = $id('massifs-note')?.innerText || '';
-    const massifsHtml = `<div class="result-block"><h3>Résultat de l'affectation</h3><p>${esc(massifsText)}${massifsStats ? '\n'+esc(massifsStats) : ''}${massifsNote ? '\n'+esc(massifsNote) : ''}</p></div>${chartHtml}`;
-    const ch4Html = includeCh4 ? `<section><h2>④ Calcul des massifs d'ancrage</h2><p class="context">Type de fouille : <strong>${esc(type)}</strong> — chapitre inclus car le type est APi ou APns.</p><div class="result-block"><h3>Paramètres d'ancrage</h3><p>Système : ${esc(childData?.system || '—')} · Température de référence : ${esc(childData?.temperature || '—')} · Conducteur : ${esc(childData?.conducteur || '—')} · Famille affichée : ${esc(childData?.famille || '—')}</p></div><div class="result-block"><h3>Tension totale et plage</h3><p>${esc(childData?.total || '—')} · ${esc(childData?.range || '—')}</p></div><div class="result-block"><h3>Efforts et conducteurs</h3><p>${esc(childData?.summary || 'Résultat du calculateur d’ancrage non disponible.')}</p></div><div class="result-block"><h3>Résultat d'ancrage et nomenclature</h3><p>${esc(childData?.result || 'Aucun résultat d’ancrage disponible.')}</p></div></section>` : '';
-    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport VERIF BPE - ${esc(meta.chantier)} - ${esc(meta.support)}</title><style>
-      @page{size:A4;margin:16mm 15mm 17mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#172033;font-size:10.5pt;line-height:1.42;margin:0}header{border-bottom:4px solid #1f3864;padding-bottom:13px;margin-bottom:20px}header .brand{font-size:9pt;letter-spacing:2px;color:#526078;font-weight:700}h1{font-size:23pt;color:#1f3864;margin:7px 0 5px}h2{font-size:15pt;color:#1f3864;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin:22px 0 10px}h3{font-size:11pt;color:#1f3864;margin:0 0 7px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.meta div{border:1px solid #cbd5e1;border-radius:7px;padding:10px}.meta small{display:block;color:#64748b;font-size:8pt;font-weight:bold;letter-spacing:.7px}.meta strong{font-size:13pt}table{width:100%;border-collapse:collapse;margin:8px 0 14px}th,td{border:1px solid #dbe2ea;padding:6px 8px;text-align:left;vertical-align:top}th{width:42%;background:#f1f5f9;color:#334155;font-weight:600}td{white-space:pre-wrap}.result-block{border:1px solid #dbe2ea;border-left:4px solid #1f3864;border-radius:5px;padding:10px 12px;margin:9px 0;break-inside:avoid}.result-block p{margin:0;white-space:pre-wrap}.context{color:#526078}.chart{margin:12px 0;break-inside:avoid}.chart svg{width:100%;height:auto;max-height:430px}.footer{border-top:1px solid #cbd5e1;margin-top:25px;padding-top:8px;color:#64748b;font-size:8pt;display:flex;justify-content:space-between}.note{font-size:8.5pt;color:#64748b;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-    </style></head><body><header><div class="brand">VERIF BPE · RAPPORT TECHNIQUE</div><h1>Rapport de vérification caténaire</h1><div>Fouille · Armement · Affectation des massifs · Ancrage</div></header>
-      <div class="meta"><div><small>CHANTIER</small><strong>${esc(meta.chantier)}</strong></div><div><small>N° SUPPORT</small><strong>${esc(meta.support)}</strong></div></div>
-      <div class="note">Rapport généré le ${new Date().toLocaleString('fr-FR')} · Système VERIF BPE</div>
-      <section><h2>① Carnet de montage</h2>${fieldsTable(ch1)}</section>
-      <section><h2>② Type de caténaire</h2>${fieldsTable(ch2)}</section>
-      <section><h2>③ Affectation des massifs PN</h2>${massifsHtml}</section>
-      <section><h2>Résultats des calculs</h2>${resultHtml}</section>
-      ${ch4Html}
-      <div class="footer"><span>VERIF BPE · Rapport de vérification</span><span>${esc(meta.chantier)} · Support ${esc(meta.support)}</span></div>
-      <script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`;
-    return html;
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-    const meta = {chantier:$id('pdf-chantier').value.trim(), support:$id('pdf-support').value.trim()};
-    if (!meta.chantier || !meta.support) return;
-    // Ouvrir la fenêtre pendant le geste utilisateur pour éviter le blocage des popups.
-    pendingReportWindow = window.open('', '_blank');
-    if (!pendingReportWindow) { alert('Autorise les fenêtres pop-up pour générer le rapport PDF.'); return; }
-    pendingReportMeta = meta;
-    closeModal();
-    const includeCh4 = /APi|APns/i.test(($id('ty')?.value || '').trim());
-    if (includeCh4 && iframe?.contentWindow) {
-      pendingReportWindow.document.write('<p style="font-family:Arial;padding:30px">Préparation du rapport…</p>');
-      iframe.contentWindow.postMessage({type:'BPE_GET_REPORT_DATA'}, '*');
-      setTimeout(() => {
-        if (pendingReportWindow && !pendingReportWindow.closed && pendingReportMeta) {
-          pendingReportWindow.document.open();
-          pendingReportWindow.document.write(makeReport(pendingReportMeta, null));
-          pendingReportWindow.document.close();
-          pendingReportWindow = null; pendingReportMeta = null;
-        }
-      }, 1200);
-    } else {
-      pendingReportWindow.document.open();
-      pendingReportWindow.document.write(makeReport(meta, null));
-      pendingReportWindow.document.close();
-      pendingReportWindow = null; pendingReportMeta = null;
-    }
-  });
-
-  window.addEventListener('message', function (event) {
-    if (!iframe || event.source !== iframe.contentWindow) return;
-    const message = event.data || {};
-    if (message.type !== 'BPE_REPORT_DATA' || !pendingReportWindow || !pendingReportMeta) return;
-    pendingReportWindow.document.open();
-    pendingReportWindow.document.write(makeReport(pendingReportMeta, message.data || null));
-    pendingReportWindow.document.close();
-    pendingReportWindow = null; pendingReportMeta = null;
-  });
-})();
-</script>
-
-<script>
-(function () {
-  "use strict";
   const iframe = document.getElementById("bpe-ancrage-frame");
   if (!iframe) return;
 
@@ -989,12 +866,6 @@ async function verifier() {
 
     if (message.type === "BPE_ANCRAGE_READY") {
       window.synchroniserAncrage();
-      return;
-    }
-
-    // Données de synthèse demandées pour le rapport PDF.
-    if (message.type === "BPE_REPORT_DATA") {
-      window.dispatchEvent(new MessageEvent("message", { data: message, source: iframe.contentWindow }));
       return;
     }
 
